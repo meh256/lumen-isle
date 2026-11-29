@@ -16,7 +16,7 @@
 //   piece, +1 for fireplace flames / aquarium fish). No per-frame allocations.
 // Debug   : window.__lumenBuild { addCoins(n), buy(type), placeAt(type, x, z, rotDeg), openToolbox(on), state() };
 //           ?buildtest grants coins and furnishes the house without touching the saved game
-//           (?buildtest=panel opens the catalog, ?buildtest=place starts placing a sofa).
+//           (?buildtest=panel opens the catalog, ?buildtest=place starts placing a sofa, ?buildtest=kitchen lays out a kitchen).
 import { CATALOG, BY_ID, getModel, drawIcon } from './build/furniture.js';
 
 export async function init(ctx) {
@@ -228,7 +228,7 @@ export async function init(ctx) {
   }
 
   // ───────────────────────────── VR catalog panel ─────────────────────────────
-  const PW = 1024, PH = 720, PANEL_W = 0.96, PANEL_H = PANEL_W * PH / PW;
+  const PW = 1024, PH = 904, PANEL_W = 0.96, PANEL_H = PANEL_W * PH / PW;
   const COLS = 5, CELL_W = 188, CELL_H = 174, GAP = 10, GX = (PW - COLS * CELL_W - (COLS - 1) * GAP) / 2, GY = 118;
   const NCELLS = CATALOG.length + 1; // last cell = Close
   let panelCv = null, pg = null, panelTex = null, panel = null, cursor = null, hoverCell = -1, panelPlaced = false;
@@ -476,10 +476,10 @@ export async function init(ctx) {
       #lb-btn { display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 8px; border-radius: 16px; border: 2px solid rgba(255,196,110,.8); background: rgba(22,20,48,.82); color: #fff3cf; font: 700 24px system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
       #lb-btn:hover, #lb-btn.open { background: rgba(52,40,92,.94); border-color: #fff; }
       #lb-btn canvas { width: 54px; height: 44px; }
-      #lb-panel { width: min(600px, calc(100vw - 28px)); max-height: min(70vh, 560px); overflow: auto; padding: 12px; border-radius: 18px; border: 2px solid rgba(255,196,110,.8); background: linear-gradient(rgba(38,28,70,.95), rgba(14,20,44,.95)); box-shadow: 0 10px 40px rgba(0,0,0,.45); box-sizing: border-box; }
+      #lb-panel { width: min(700px, calc(100vw - 28px)); max-height: min(80vh, 660px); overflow: auto; padding: 12px; border-radius: 18px; border: 2px solid rgba(255,196,110,.8); background: linear-gradient(rgba(38,28,70,.95), rgba(14,20,44,.95)); box-shadow: 0 10px 40px rgba(0,0,0,.45); box-sizing: border-box; }
       #lb-panel h3 { margin: 0 0 8px; font: 600 22px Georgia, serif; color: #ffd89a; }
       #lb-panel small { display: block; margin-top: 8px; font-weight: 500; color: rgba(205,218,255,.8); }
-      #lb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+      #lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
       .lb-cell { display: flex; flex-direction: column; align-items: center; padding: 4px 2px 6px; border-radius: 12px; border: 2px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: #fff; font: 600 13px system-ui, sans-serif; cursor: pointer; }
       .lb-cell:hover { background: rgba(255,255,255,.22); border-color: #fff; }
       .lb-cell canvas { width: 72px; height: 72px; }
@@ -744,7 +744,12 @@ export async function init(ctx) {
     const v = params.get('buildtest'); // deferred so main.js has applied ?cam first (the panel opens in front of the head)
     setTimeout(() => {
       if (v === 'panel') setMode(CATALOG_OPEN);
-      else if (v === 'place') { setMode(CATALOG_OPEN); startPlacing(BY_ID.sofa, null); }
+      else if (v === 'kitchen') {
+        clearItems();
+        const z = -house.halfZ + 0.34;
+        [['fridge', -2.72], ['counter', -1.84], ['stove', -0.94], ['sink', 0.0], ['counter', 1.04]].forEach(([id, x]) => api.placeAt(id, x, id === 'fridge' ? z + 0.03 : z, 0));
+        api.placeAt('spiceshelf', -1.0, -house.halfZ, 0);
+      } else if (v === 'place') { setMode(CATALOG_OPEN); startPlacing(BY_ID.sofa, null); }
     }, 600);
   }
 }
