@@ -4,6 +4,8 @@
 // Spectator (?spectate on the Mac): subscribes to http://localhost:8091/stream (SSE) and renders the same world from
 //   the headset's viewpoint. Keys: T = toggle first-person / over-the-shoulder view, F = fullscreen.
 const RELAY = 'http://localhost:8091';
+// A spectator page served by the relay itself (http://<mac-ip>:8091/?spectate) talks to it same-origin.
+const SPECTATE_RELAY = location.port === '8091' ? location.origin : RELAY;
 
 export async function init(ctx) {
   const { THREE, params } = ctx;
@@ -62,7 +64,7 @@ function initSpectator(ctx) {
 
   const target = { pos: new THREE.Vector3(0, 1.6, 6), quat: new THREE.Quaternion(), has: false };
   let latest = null, lastMsg = 0, thirdPerson = false;
-  const es = new EventSource(RELAY + '/stream');
+  const es = new EventSource(SPECTATE_RELAY + '/stream');
   es.onmessage = (e) => { try { latest = JSON.parse(e.data); lastMsg = performance.now(); } catch {} };
 
   addEventListener('keydown', (e) => {
