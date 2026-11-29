@@ -1,6 +1,7 @@
 // world/env/terrain.js — analytic height function + island mesh (top + craggy underside).
 import * as THREE from 'three';
 import { makeNoise, smooth, lerp, clamp, TriBuilder, rng, C } from './util.js';
+import { V as VILLAGE, flatFactor as villageFlat, pathFactor as villagePath } from '../village/layout.js';   // village agent: flattened village green + its paths
 
 export const WATER = -0.35;
 export const LAGOON = { x: 0, z: -25, r: 12 };
@@ -49,6 +50,8 @@ export function sample(x, z, out = _s) {
   }
   const e = smooth(R - 7, R - 1, r);
   if (e > 0) h += e * (0.7 + 1.9 * Math.max(0, nD.noise(x * 0.09, z * 0.09)));
+  const vf = villageFlat(x, z);                       // village green (east of the plaza): flat at VILLAGE.y, blended edges
+  if (vf > 0) h = lerp(h, VILLAGE.y, vf);
   let c = 0;
   if (z < -35.5) {
     const dxs = Math.abs(x - streamX(z));
@@ -108,6 +111,8 @@ function terrainColor(x, z, h, ny, rand, out) {
   const pf = Math.max(1 - smooth(PLAZA_R - 1.2, PLAZA_R + 0.6, s.r),
     (1 - smooth(1.1, 2.0, Math.abs(x))) * (z < 0 && z > -13.2 ? 1 : 0) * smooth(-13.2, -12, z));
   if (pf > 0) { _g.copy(PAVE).lerp(DIRT, 0.25 * rand); out.lerp(_g, pf * 0.85); }
+  const vp = villagePath(x, z);                       // village square, ring road and the road to the plaza
+  if (vp > 0) { _g.copy(PAVE).lerp(DIRT, 0.35 + 0.3 * rand); out.lerp(_g, vp * 0.8); }
   out.multiplyScalar(0.92 + 0.16 * rand);
   return out;
 }

@@ -65,3 +65,26 @@ in `QA.md` under "Requests" (everyone reads QA.md).
   SwiftShader WebGL, prints console errors. `?cam=x,y,z,yawDeg,pitchDeg` positions the camera. `?time=0.8` may set time of day.
 - The Steam Frame (one physical headset, only the QA agent drives it): `tools/deploy.sh` rsyncs to
   `~/lumen-isle` on the Frame, served at `http://localhost:8090` there (secure context for WebXR).
+
+## Round 3: village + building economy (2 agents in parallel)
+### `village` service (village agent: world/village.js, world/village/*; may make minimal edits to world/env/* for flattening/tree exclusion and to world/player.js for collisions)
+```
+ctx.provide('village', {
+  center: Vector3, radius,
+  houses: [{ id, owner: 'player'|villagerName, door: Vector3, yaw, footprint }],
+  playerHouse: {
+    origin: Vector3,          // world position of the interior floor centre (y = floor height)
+    yaw: number,              // rotation of the house (radians, about +Y)
+    interior: { halfX, halfZ }, // usable floor half-extents in house-local metres (local +Z = toward door)
+    floorY: number,
+    isInside(worldPos) -> bool,
+  },
+  villagers: [...],
+})
+```
+Also `ctx.provide('colliders', { addBox(cx, cz, halfX, halfZ, yaw), addCircle(x, z, r), resolve(pos, radius) })`
+so the player can't walk through walls (player.js calls colliders.resolve when moving / teleporting).
+### `build` (build agent: world/build.js, world/build/*)
+- Coins: listen to ctx.on('score', d) emitted by ring toss (world/interact/extras.js);
+  count only throws of the golden toss orbs: d.object?.name startsWith 'toss-orb' (coins = d.points). Persist in localStorage.
+- Toolbox HUD, furniture catalog, placement inside village.playerHouse (wait for the service via ctx.on('service')).

@@ -6,6 +6,7 @@ import {
   pierDeck, grassColor, undersidePoint,
 } from './terrain.js';
 import { ISLETS, isletEdge, isletHeight, isletUnder } from './far.js';
+import { keepOut as villageKeepOut, keepOffPaths as villagePaths } from '../village/layout.js';   // village agent: keep scenery out of the village
 
 const rand = rng(4242);
 const nG = makeNoise(606);
@@ -231,7 +232,7 @@ export function buildFlora() {
     .forEach(([x, z, s, ci]) => addCrystal(x, z, s, CRYS[ci]));
   for (let i = 0, n = 0; i < 600 && n < 16; i++) {
     const [x, z] = rndPt(62), s = sample(x, z);
-    if (s.r < 16 || s.r > s.R - 3 || s.L > 0.1 || s.c > 0 || !free(x, z, 9) || onPath(x, z)) continue;
+    if (s.r < 16 || s.r > s.R - 3 || s.L > 0.1 || s.c > 0 || !free(x, z, 9) || onPath(x, z) || villageKeepOut(x, z, 2.5)) continue;
     addCrystal(x, z, R(0.8, 1.9), pick(CRYS)); n++;
   }
   // hanging crystals + roots under the main island
@@ -251,7 +252,7 @@ export function buildFlora() {
     .forEach(([x, z, s]) => { if (free(x, z, 1.5)) addTree('blossom', x, z, s); });
   for (let i = 0, n = 0; i < 4000 && n < 235; i++) {
     const [x, z] = rndPt(64), s = sample(x, z), h = s.h;
-    if (s.r < 13.5 || s.r > s.R - 4.5 || s.L > 0.02 || s.c > 0 || onPath(x, z)) continue;
+    if (s.r < 13.5 || s.r > s.R - 4.5 || s.L > 0.02 || s.c > 0 || onPath(x, z) || villageKeepOut(x, z, 1.2)) continue;
     const grove = nG.noise(x * 0.03, z * 0.03);
     if (grove < -0.25 && rand() < 0.85) continue;
     if (slopeAt(x, z) < 0.86) continue;
@@ -264,14 +265,14 @@ export function buildFlora() {
   // ---- bushes + rocks
   for (let i = 0, n = 0; i < 3000 && n < 190; i++) {
     const [x, z] = rndPt(64), s = sample(x, z);
-    if (s.r < 10.8 || s.r > s.R - 2.5 || s.L > 0.3 || s.c > 0.2 || onPath(x, z) || !free(x, z, 0.5)) continue;
+    if (s.r < 10.8 || s.r > s.R - 2.5 || s.L > 0.3 || s.c > 0.2 || onPath(x, z) || !free(x, z, 0.5) || villageKeepOut(x, z, 0.6)) continue;
     const sc = R(0.7, 1.7); tint(GREENS, 0.15);
     P.bush.add(x, s.h - 0.05, z, rand() * 6.28, sc, sc * R(0.8, 1.2), sc, col); n++;
     if (sc > 1.2) shadowAt(x, z, 1.0 * sc);
   }
   for (let i = 0, n = 0; i < 4000 && n < 170; i++) {
     const [x, z] = rndPt(67), s = sample(x, z);
-    if (s.r < 10.8 || s.r > s.R - 0.5 || onPath(x, z) || s.c > 0.55 || (s.c === 0 && s.h < WATER - 0.5) || !free(x, z, 0.4)) continue;
+    if (s.r < 10.8 || s.r > s.R - 0.5 || onPath(x, z) || s.c > 0.55 || (s.c === 0 && s.h < WATER - 0.5) || !free(x, z, 0.4) || villageKeepOut(x, z, 0.8)) continue;
     const rim = s.e > 0.3, shore = s.L > 0.5 || s.c > 0;
     if (!rim && !shore && rand() < 0.6) continue;
     const sc = rim ? R(0.5, 2.4) : shore ? R(0.25, 0.9) : R(0.3, 1.5); tint(ROCKS, 0.1);
@@ -286,7 +287,7 @@ export function buildFlora() {
   // ---- grass tufts
   for (let i = 0, n = 0; i < 60000 && n < 8200; i++) {
     const [x, z] = rndPt(65), s = sample(x, z);
-    if (s.r < PLAZA_R + 0.5 || s.r > s.R - 2 || s.e > 0.65 || s.c > 0.25 || onPath(x, z)) continue;
+    if (s.r < PLAZA_R + 0.5 || s.r > s.R - 2 || s.e > 0.65 || s.c > 0.25 || onPath(x, z) || villagePaths(x, z, 0.15)) continue;
     if (s.L > 0.05 && s.h < 0.14) continue;       // beach
     const h = s.h, dens = 0.3 + 0.7 * smooth(-0.35, 0.35, nG.noise(x * 0.07 + 11, z * 0.07)) + 0.5 * smooth(30, 10, s.r);
     if (rand() > dens) continue;
@@ -300,7 +301,7 @@ export function buildFlora() {
     const base = pick(FLOWERS), m = 8 + (rand() * 16 | 0), spread = R(1.2, 3.2);
     for (let k = 0; k < m; k++) {
       const a = rand() * 6.283, rr = Math.sqrt(rand()) * spread, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr, s = sample(x, z);
-      if (s.r < PLAZA_R + 0.6 || s.L > 0.25 || s.c > 0.2 || onPath(x, z)) continue;
+      if (s.r < PLAZA_R + 0.6 || s.L > 0.25 || s.c > 0.2 || onPath(x, z) || villagePaths(x, z, 0.25)) continue;
       col.copy(base).multiplyScalar(R(0.85, 1.1)); const sc = R(0.75, 1.5);
       P.flower.add(x, s.h - 0.01, z, rand() * 6.28, sc, sc * R(0.8, 1.5), sc, col, R(-0.15, 0.15), R(-0.15, 0.15)); n++;
     }

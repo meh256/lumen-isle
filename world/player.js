@@ -427,6 +427,7 @@ export async function init(ctx) {
     tp.normal.set(0, 1, 0);
     if (hyp(x, z) > boundsR()) return false;
     if (isWater(x, z) || insideSolid(x, z, 0.7)) return false;
+    if (ctx.get('colliders')?.hits?.(x, z, 0.3)) return false;   // inside a village wall / prop
     const h = groundAt(x, z);
     if (h < waterLevel() - 0.05) return false;
     const e = 0.35; // reject cliffs / very steep ground
@@ -510,6 +511,7 @@ export async function init(ctx) {
     if (floorAt(mvX + ux * 0.6, mvZ + uz * 0.6) - mvCur < -1.8) return false;  // cliff ahead
     return groundAt(x, z) > waterLevel() - 6 || !Number.isFinite(waterLevel());
   }
+  const colP = { x: 0, y: 0, z: 0 };
   function tryMove(dx, dz) {
     const h = headPosition(v4); const hx = h.x, hz = h.z;
     let nx = hx + dx, nz = hz + dz;
@@ -520,6 +522,8 @@ export async function init(ctx) {
       const sx = nx - solid.x, sz = nz - solid.z, sd = hyp(sx, sz) || 1e-3;
       nx = solid.x + (sx / sd) * STONE_R; nz = solid.z + (sz / sd) * STONE_R;
     }
+    const col = ctx.get('colliders');   // village walls / props (optional service)
+    if (col?.resolve) { colP.x = nx; colP.z = nz; col.resolve(colP, 0.3); nx = colP.x; nz = colP.z; }
     const len = hyp(nx - hx, nz - hz);
     if (len < 1e-5) return 0;
     const cur = floorAt(hx, hz);
