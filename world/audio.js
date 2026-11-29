@@ -21,6 +21,7 @@ export async function init(ctx) {
     return;
   }
   const ac = new AC({ latencyHint: 'interactive' });
+  polyfill(ac);
   const SR = ac.sampleRate;
   const rand = Math.random;
   const rr = (a, b) => a + rand() * (b - a);
@@ -882,4 +883,21 @@ export async function init(ctx) {
     // debugging aids
     _master: master, _stats: () => ({ state: ac.state, voices, emitters: emitters.length, day, night: !!night, music: musicOnFlag }),
   });
+}
+
+// Native packaged builds (webxr-to-native) have a smaller Web Audio graph: stand in for what's missing.
+function polyfill(ac) {
+  if (!ac.createConstantSource) {
+    let one = null;
+    ac.createConstantSource = () => {
+      if (!one) { one = ac.createBuffer(1, 256, ac.sampleRate); one.getChannelData(0).fill(1); }
+      const src = ac.createBufferSource(); src.buffer = one; src.loop = true;
+      const g = ac.createGain(); src.connect(g);
+      return { offset: g.gain, connect: (d) => g.connect(d), disconnect: () => g.disconnect(),
+        start: (t) => src.start(t), stop: (t) => src.stop(t), set onended(f) { src.onended = f; } };
+    };
+  }
+  if (!ac.createConvolver) { // no reverb: a silent send keeps the graph wiring intact
+    ac.createConvolver = () => { const g = ac.createGain(); g.gain.value = 0; return g; };
+  }
 }

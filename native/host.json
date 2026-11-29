@@ -1,0 +1,14 @@
+{
+  "app": { "name": "Lumen Isle", "package": "io.github.meh256.lumenisle", "icon": "../art/icon.png", "version": "1.0.0" },
+  "web": {
+    "dist": "..",
+    "inject": ["boot.js"],
+    "canvasText": true,
+    "exclude": ["native/**", "tools/**", "art/**", "*.md", "install.sh", "frame.html", ".gitignore", ".nojekyll"]
+  },
+  "xr": {
+    "autoEnter": true, "preferredRate": 90, "baseSpace": "local-floor",
+    "controllerProfiles": ["valve-frame-controller", "generic-trigger-squeeze-thumbstick"],
+    "renderModels": true, "srgbSwapchain": true
+  }
+}
