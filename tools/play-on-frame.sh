@@ -33,11 +33,15 @@ if [ -n "$LANIP" ]; then
   echo "  lumen.local -> $LANIP"
 fi
 
-echo "→ tunnels…"
-pkill -f "ssh -f -N .*9222:127.0.0.1:9222 $HOST" 2>/dev/null
-pkill -f "ssh -f -N .*8091:127.0.0.1:8091 $HOST" 2>/dev/null
-$SSH -f -N -o ExitOnForwardFailure=no -o ServerAliveInterval=15 \
-  -L 9222:127.0.0.1:9222 -R 8091:127.0.0.1:8091 "$HOST"
+echo "→ tunnels (auto-reconnecting)…"
+pkill -f 'lumen-tunnel-loop' 2>/dev/null
+pkill -f "ssh .*9222:127.0.0.1:9222 .*$HOST" 2>/dev/null
+pkill -f "ssh .*8091:127.0.0.1:8091 .*$HOST" 2>/dev/null
+# DevTools (Mac -> Frame) and mirror relay (Frame -> Mac); restarts if the headset sleeps or Wi-Fi blips
+nohup bash -c "exec -a lumen-tunnel-loop bash -c 'while true; do ssh -N -o BatchMode=yes -o ConnectTimeout=8 \
+  -o ServerAliveInterval=5 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes \
+  -L 9222:127.0.0.1:9222 -R 8091:127.0.0.1:8091 $HOST; sleep 3; done'" >/dev/null 2>&1 &
+for i in $(seq 1 15); do curl -s --max-time 1 127.0.0.1:9222/json/version >/dev/null && break; sleep 1; done
 
 echo "→ Chromium XR on the Frame…"
 $SSH "$HOST" "bash -s" <<REMOTE
