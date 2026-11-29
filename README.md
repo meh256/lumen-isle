@@ -6,6 +6,16 @@ and press **Enter Lumen Isle**. On a desktop it runs as a walk-around preview (W
 Everything is procedural — geometry, sky, water, creatures, music and sound are generated in code. No build step:
 plain ES modules + three.js r170 (vendored).
 
+## Play on a Steam Frame
+In Desktop Mode, open Konsole and run:
+```sh
+curl -fsSL https://meh256.github.io/lumen-isle/install.sh | bash
+```
+It installs [Chromium XR](https://github.com/saphid/chromium-webxr-steam-frame) (the WebXR browser for the Frame) if needed,
+puts the game in `~/lumen-isle` and adds **Lumen Isle** to your Steam library. The Steam tile updates the game on launch and
+starts a mirror so anyone on the same Wi-Fi can watch at **http://lumen.local:8091/?spectate**.
+Step-by-step guide to share: https://meh256.github.io/lumen-isle/frame.html
+
 ## Controls (VR)
 - **Left stick** walk · **right stick left/right** snap turn · **right stick forward, release** teleport
 - **Squeeze** grab / throw · **Y / X** (or palm up) wrist menu: time of day, music, return to plaza

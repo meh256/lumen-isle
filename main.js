@@ -60,7 +60,7 @@ const ctx = {
 window.__lumen = ctx;
 
 // Module load order matters: environment first (provides terrain), then the rest.
-const MODULES = ['environment', 'player', 'audio', 'life', 'interactions', 'fishing', 'village', 'build', 'debug', 'mirror'];
+const MODULES = ['environment', 'player', 'audio', 'life', 'interactions', 'fishing', 'village', 'build', 'debug', 'mirror', 'onboard'];
 const loaded = [];
 for (let i = 0; i < MODULES.length; i++) {
   const name = MODULES[i];

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Isle for Steam Frame</title>
+<meta name="description" content="Install Lumen Isle, a cozy WebXR island in the sky, on your Steam Frame.">
+<link rel="icon" href="art/icon.png">
+<style>
+  :root { --bg: #0e1024; --card: rgba(255,255,255,.06); --line: rgba(255,200,130,.28); --text: #e9ecff; --muted: #b7bde0; --gold: #ffd89a; --accent1: #ffb347; --accent2: #ff5e62; }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); background: radial-gradient(120% 60% at 50% 0%, #3a2350 0%, #141a33 50%, var(--bg) 100%) no-repeat; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px 64px; }
+  .hero { margin: 24px 0 8px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+  .hero img { display: block; width: 100%; height: auto; }
+  h1 { font: 600 clamp(30px, 6vw, 44px)/1.15 Georgia, "Times New Roman", serif; color: var(--gold); margin: 28px 0 6px; }
+  h2 { font: 600 24px/1.25 Georgia, "Times New Roman", serif; color: var(--gold); margin: 40px 0 12px; }
+  p.lead { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin: 12px 0; }
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 16px 20px 16px 64px; margin: 12px 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 18px; top: 16px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--accent1), var(--accent2)); }
+  ol.steps b { color: #fff; }
+  .cmd { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 4px; }
+  .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 12px 14px; border-radius: 10px; background: #070815; border: 1px solid rgba(255,255,255,.14); color: #ffe2b0; font: 600 14px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  button { font: 700 15px system-ui, sans-serif; color: #fff; border: 0; border-radius: 10px; padding: 0 16px; cursor: pointer; background: linear-gradient(135deg, var(--accent1), var(--accent2)); }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  code.i { font: 600 14px ui-monospace, Menlo, monospace; color: #ffe2b0; background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 6px; word-break: break-all; }
+  ul.ctl { margin: 0; padding-left: 20px; } ul.ctl li { margin: 4px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .grid .card { margin: 0; } .grid h3 { margin: 0 0 4px; font-size: 16px; color: #fff; }
+  .muted { color: var(--muted); font-size: 14px; }
+  a { color: var(--gold); }
+  .play { display: inline-block; margin-top: 8px; padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--accent1), var(--accent2)); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero"><img src="art/wide.png" width="920" height="430" alt="Lumen Isle: a floating island at sunset with a lagoon, forest and a small village"></div>
+  <h1>Lumen Isle on your Steam Frame</h1>
+  <p class="lead">A cozy floating island in the sky. Toss golden orbs through rings, earn coins, furnish your own house in the village, go fishing, and stay for the aurora at night.</p>
+  <p class="muted">Free, about 10 minutes to set up. You need a Steam Frame on Wi-Fi. The install downloads about 150&nbsp;MB.</p>
+
+  <h2>Install</h2>
+  <ol class="steps">
+    <li><b>Switch the Frame to Desktop Mode.</b> Steam menu › Power › <b>Switch to Desktop</b>.</li>
+    <li><b>Open Konsole</b> (the terminal: app menu › System › Konsole) and paste this, then press Enter:
+      <div class="cmd"><code id="cmd">curl -fsSL https://meh256.github.io/lumen-isle/install.sh | bash</code><button id="copy" type="button">Copy</button></div>
+      <span class="muted">Tip: open this page in the Frame's browser and use the Copy button, then right-click › Paste in Konsole.</span>
+    </li>
+    <li><b>Go back to Game Mode</b> (the "Return to Gaming Mode" icon on the desktop). Find <b>Lumen Isle</b> in your Library (under Non-Steam), start it, and press <b>Enter Lumen Isle</b>.</li>
+  </ol>
+  <p class="muted">The installer also installs <a href="https://github.com/saphid/chromium-webxr-steam-frame">Chromium XR</a>, the free browser that runs WebXR games on the Frame, if you don't have it yet. Lumen Isle updates itself each time you start it.</p>
+
+  <h2>Let people watch</h2>
+  <div class="card">
+    While you play, anyone on the <b>same Wi-Fi</b> can watch what you see, on a phone, tablet, laptop or TV browser:
+    <div class="cmd"><code>http://lumen.local:8091/?spectate</code></div>
+    <span class="muted">The title screen in the headset shows a QR code to scan, plus the address as numbers for phones that don't understand <code class="i">lumen.local</code>. On the watching screen, press <b>T</b> for an over-the-shoulder view and <b>F</b> for fullscreen.</span>
+  </div>
+
+  <h2>How to play</h2>
+  <div class="grid">
+    <div class="card"><h3>Move</h3><ul class="ctl"><li><b>Left stick</b> walks</li><li><b>Right stick</b> left/right turns</li><li>Push it <b>forward</b> and let go to teleport</li></ul></div>
+    <div class="card"><h3>Hands</h3><ul class="ctl"><li><b>Squeeze</b> to grab, let go to throw</li><li><b>Y / X</b> opens the wrist menu (time of day, music, go home)</li></ul></div>
+    <div class="card"><h3>Earn coins</h3><ul class="ctl"><li>Throw the <b>golden orbs</b> through the rings on the west beach</li><li>Combos multiply your points</li></ul></div>
+    <div class="card"><h3>Build your home</h3><ul class="ctl"><li>Press <b>B</b> for the toolbox</li><li>Your house has the <b>blue roof and gold star</b> in the village</li><li>Furniture, kitchen and more, from 20 coins</li></ul></div>
+  </div>
+  <p class="muted">Also try: the fishing rod on the pier, the crystal xylophone and gong at the plaza, and pointing at Lumi the glowing fox for a tour.</p>
+
+  <h2>Good to know</h2>
+  <div class="card">
+    <ul class="ctl">
+      <li><b>The watch link stays on your Wi-Fi.</b> Nothing is sent to the internet; anyone on your network can open it while the game is running. To turn it off, run <code class="i">mkdir -p ~/.config/lumen-isle && touch ~/.config/lumen-isle/no-mirror</code></li>
+      <li><b>Updates</b> come from GitHub when you start the game. To stop them: <code class="i">touch ~/.config/lumen-isle/no-update</code></li>
+      <li><b>Uninstall:</b> <code class="i">bash ~/lumen-isle/tools/uninstall-frame.sh</code> (Chromium XR stays installed)</li>
+    </ul>
+  </div>
+
+  <h2>No headset?</h2>
+  <p>You can walk around the island in any desktop browser.</p>
+  <a class="play" href="./">Play in your browser</a>
+
+  <footer>Lumen Isle is made with three.js; everything in it is generated in code. <a href="https://github.com/meh256/lumen-isle">Source on GitHub</a>.</footer>
+</main>
+<script>
+  const b = document.getElementById('copy');
+  b.addEventListener('click', async () => {
+    const t = document.getElementById('cmd').textContent;
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; }
+    catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('cmd')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+    setTimeout(() => (b.textContent = 'Copy'), 1800);
+  });
+</script>
+</body>
+</html>

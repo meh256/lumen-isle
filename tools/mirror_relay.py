@@ -7,7 +7,7 @@ streams the poses over Server-Sent Events from /stream.
 
 Usage: python3 tools/mirror_relay.py [root] [port] [bind]
 """
-import http.server, mimetypes, os, queue, sys, threading, time
+import http.server, json, mimetypes, os, queue, socket, sys, threading, time
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..'))
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8091
@@ -17,6 +17,13 @@ mimetypes.add_type('text/javascript', '.mjs')
 
 clients, lock = set(), threading.Lock()
 count = 0
+
+
+def lan_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(('1.1.1.1', 80)); ip = s.getsockname()[0]; s.close(); return ip
+    except OSError:
+        return None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -49,6 +56,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0]
         if path == '/stream':
             return self.stream()
+        if path == '/info':
+            data = json.dumps({'ip': lan_ip(), 'name': 'lumen.local', 'port': PORT, 'spectators': len(clients)}).encode()
+            return self.reply(200, 'application/json', data)
         if path == '/status':
             data = f'lumen mirror relay: {count} poses, {len(clients)} spectators\n'.encode()
             return self.reply(200, 'text/plain', data)
@@ -96,6 +106,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 256   # spectators load ~60 modules at once; the default backlog of 5 drops some
 
 
 if __name__ == '__main__':

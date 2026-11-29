@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8>
+<style>html,body{margin:0;background:transparent;overflow:hidden}</style>
+<canvas id=c></canvas>
+<script>
+const q=new URLSearchParams(location.search), kind=q.get('k');
+const S={grid:[600,900,'art4.png',[390,0,480,720]], wide:[920,430,'art1.png',[150,120,1100,514]], hero:[1920,620,'art1.png',[0,110,1280,413]], logo:[1280,400,null], icon:[256,256,'art1.png',[560,240,300,300]]}[kind];
+const [W,H,src,cr]=S, c=document.getElementById('c'); c.width=W; c.height=H; const g=c.getContext('2d');
+function title(x,y,size,align='center',sub=true){
+  g.textAlign=align; g.textBaseline='alphabetic';
+  g.font=`600 ${size}px Georgia, "Times New Roman", serif`;
+  g.shadowColor='rgba(120,40,20,.75)'; g.shadowBlur=size*.35; g.fillStyle='#ffe2b0';
+  g.letterSpacing=(size*.05)+'px'; g.fillText('Lumen Isle',x,y);
+  if(sub){ g.font=`600 ${size*.24}px system-ui, sans-serif`; g.letterSpacing=(size*.05)+'px'; g.fillStyle='#f4ecff'; g.shadowBlur=size*.2; g.fillText('AN ISLAND IN THE SKY',x,y+size*.48); }
+  g.shadowBlur=0;
+}
+function done(){ document.title='done'; }
+if(!src){ title(W/2,H*.62,170); done(); }
+else { const im=new Image(); im.onload=()=>{ g.drawImage(im,cr[0],cr[1],cr[2],cr[3],0,0,W,H);
+  if(kind==='grid'){ const gr=g.createLinearGradient(0,0,0,H*.45); gr.addColorStop(0,'rgba(40,20,60,.55)'); gr.addColorStop(1,'rgba(40,20,60,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.45); title(W/2,160,82); }
+  if(kind==='wide'){ const gr=g.createLinearGradient(0,0,0,H*.5); gr.addColorStop(0,'rgba(60,25,50,.45)'); gr.addColorStop(1,'rgba(60,25,50,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H*.5); title(W/2,118,92); }
+  if(kind==='icon'){ g.globalCompositeOperation='destination-in'; g.beginPath(); g.roundRect(0,0,W,H,48); g.fill(); }
+  done(); }; im.src=src; }
+</script>

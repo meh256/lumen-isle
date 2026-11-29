@@ -9,8 +9,9 @@ SRC="$(cd "$(dirname "$0")/.." && pwd)"
 SSH="ssh -o ConnectTimeout=10 -o BatchMode=yes"
 
 rsync -az --delete -e "$SSH" \
-  --exclude '.git' --exclude '*.png' --exclude '.DS_Store' --exclude 'node_modules' \
+  --exclude '.git' --exclude '/*.png' --exclude '.dev' --exclude '.version' --exclude '.DS_Store' --exclude 'node_modules' \
   "$SRC/" "$HOST:lumen-isle/"
+$SSH "$HOST" "touch ~/lumen-isle/.dev"   # developer deploy: the Steam tile won't auto-update over it
 
 # Reuse the server if something already listens on 127.0.0.1:$PORT, otherwise start it detached.
 $SSH "$HOST" "PORT=$PORT bash -s" <<'REMOTE'

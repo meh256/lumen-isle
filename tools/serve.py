@@ -20,4 +20,7 @@ if __name__ == '__main__':
     root = os.path.expanduser(sys.argv[1]) if len(sys.argv) > 1 else '.'
     port = int(sys.argv[2]) if len(sys.argv) > 2 else 8090
     bind = sys.argv[3] if len(sys.argv) > 3 else '127.0.0.1'
-    ThreadingHTTPServer((bind, port), functools.partial(H, directory=root)).serve_forever()
+    class Server(ThreadingHTTPServer):
+        request_queue_size = 256   # the game loads ~60 modules at once; the default backlog of 5 drops some (black world)
+        daemon_threads = True
+    Server((bind, port), functools.partial(H, directory=root)).serve_forever()
