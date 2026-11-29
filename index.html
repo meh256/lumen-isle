@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Isle</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { display: block; touch-action: none; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 7vh; box-sizing: border-box;
+    background: radial-gradient(120% 90% at 50% 100%, #3a2350 0%, #141a33 55%, #0b0f1a 100%);
+    transition: background 1.2s ease, opacity .6s ease;
+  }
+  #overlay.loaded { background: linear-gradient(to top, rgba(11,15,26,.72) 0%, rgba(11,15,26,0) 46%); }
+  #overlay.invr, #overlay.shot { opacity: 0; }
+  #overlay.desktop #brand { opacity: 0; transition: opacity .8s ease; }
+  #overlay.desktop #enter { display: none; }
+  #overlay.desktop.loaded { background: linear-gradient(to top, rgba(11,15,26,.5) 0%, rgba(11,15,26,0) 16%); padding-bottom: 2.5vh; }
+  #brand { text-align: center; color: #ffe2b0; margin-bottom: 3.2vh; transition: transform 1.2s ease; text-shadow: 0 2px 30px rgba(255,150,80,.55); }
+  #overlay:not(.loaded) #brand { transform: translateY(-26vh); }
+  #brand h1 { margin: 0; font: 600 clamp(40px, 7vw, 92px)/1 Georgia, "Times New Roman", serif; letter-spacing: .06em; }
+  #brand p { margin: .7em 0 0; font-size: clamp(14px, 1.6vw, 20px); color: #cfd9ff; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+  #bar { width: min(320px, 60vw); height: 4px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; margin-bottom: 2.2vh; transition: opacity .5s; }
+  #bar i { display: block; height: 100%; width: 4%; border-radius: 4px; background: linear-gradient(90deg, #ffb347, #ff5e62); transition: width .35s ease; }
+  #overlay.loaded #bar { opacity: 0; }
+  #enter {
+    pointer-events: auto; font: 700 clamp(20px, 2.4vw, 30px) system-ui, sans-serif; padding: .7em 1.7em; border-radius: 999px; border: 0; cursor: pointer;
+    background: linear-gradient(135deg, #ffb347, #ff5e62); color: white;
+    box-shadow: 0 10px 40px rgba(255, 94, 98, .5); transition: transform .15s ease, opacity .3s, box-shadow .15s;
+  }
+  #enter:not([disabled]):hover, #enter:not([disabled]):focus-visible { transform: scale(1.06); box-shadow: 0 14px 54px rgba(255, 120, 98, .75); outline: none; }
+  #enter:not([disabled]):active { transform: scale(.97); }
+  #enter[disabled] { opacity: .55; cursor: default; background: rgba(255,255,255,.16); box-shadow: none; font-weight: 500; }
+  #hint { margin-top: 1.6vh; min-height: 1.4em; color: #cfe3ff; font-size: 14px; opacity: .8; text-align: center; padding: 0 16px; }
+  #status { position: fixed; left: 12px; top: 10px; color: #cfe3ff; font-size: 13px; z-index: 10; white-space: pre; pointer-events: none; text-shadow: 0 1px 3px #000; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="overlay">
+  <div id="brand"><h1>Lumen Isle</h1><p>an island in the sky</p></div>
+  <div id="bar"><i></i></div>
+  <button id="enter" disabled>Loading…</button>
+  <div id="hint"></div>
+</div>
+<div id="status"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
