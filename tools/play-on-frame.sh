@@ -24,6 +24,15 @@ else
   sleep 1; echo "  started (log: ${TMPDIR:-/tmp}/lumen-relay.log)"
 fi
 
+echo "→ local name lumen.local…"
+LANIP="$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null)"
+pkill -f 'dns-sd -P Lumen' 2>/dev/null
+if [ -n "$LANIP" ]; then
+  # Bonjour alias: lumen.local -> this Mac (works on Macs, iPhones, Windows, Linux; doesn't rename the Mac)
+  nohup dns-sd -P "Lumen Isle mirror" _http._tcp local 8091 lumen.local "$LANIP" 'path=/?spectate' >/dev/null 2>&1 &
+  echo "  lumen.local -> $LANIP"
+fi
+
 echo "→ tunnels…"
 pkill -f "ssh -f -N .*9222:127.0.0.1:9222 $HOST" 2>/dev/null
 pkill -f "ssh -f -N .*8091:127.0.0.1:8091 $HOST" 2>/dev/null
@@ -45,7 +54,6 @@ node tools/frame-enter.mjs || echo "  (if the headset shows the title screen, pr
 echo
 echo "★ Lumen Isle is running on the Frame."
 echo "  Watch on this Mac:          http://localhost:8091/?spectate"
-for ip in $(ifconfig | awk '/inet /{print $2}' | grep -v '^127\.'); do
-  echo "  Watch from your network:    http://$ip:8091/?spectate"
-done
+echo "  Watch from your network:    http://lumen.local:8091/?spectate"
+[ -n "$LANIP" ] && echo "  (or by IP:                  http://$LANIP:8091/?spectate)"
 echo "  (T = over-the-shoulder view, F = fullscreen)"
