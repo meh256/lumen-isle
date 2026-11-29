@@ -230,7 +230,7 @@ export async function init(ctx) {
     { name: 'Glimmer Minnow', color: [0.3, 0.95, 1.0], min: 10, max: 24 },
     { name: 'Dusk Betta', color: [0.7, 0.5, 1.0], min: 20, max: 44 },
   ];
-  const RARE = { name: 'Golden Lumenfish', color: [1.0, 0.78, 0.22], min: 42, max: 78, rare: true };
+  const RARE = { name: 'Golden Lumenfish', color: [1.0, 0.6, 0.07], min: 42, max: 78, rare: true };
   const LOG_KEY = 'lumen-fishing-log', PERSIST = !params.has('fishdemo');
   const log = { total: 0, best: 0, items: [] };            // items: newest first, {n, s, r}
   if (PERSIST) {
@@ -496,7 +496,10 @@ export async function init(ctx) {
     S.L = Math.max(0.35, S.L - 3 * dt);
     swing(dt, S.L);
     if (!IN.held || S.heldT < 0.35 || tipOk < 4) { S.armed = false; return; }
-    if (IN.trigDown) { castPointing(8.5); return; }
+    if (IN.trigDown) {
+      const pl = IN.real ? ctx.get('player') : null;
+      if (!(pl && (pl.uiHover || pl.menuOpen))) { castPointing(8.5); return; }
+    }
     // flick detection: tip speed peaks while moving toward where the rod points, cast as it starts to slow
     const sp = tipVel.length();
     point.set(0, 0, -1).applyQuaternion(rod.quaternion); point.y = 0; point.normalize();
@@ -777,7 +780,7 @@ export async function init(ctx) {
       fishMat.uniforms.uGlow.value = dim;
     }
     if (F.rare && F.mode !== 'hidden') {
-      fishMat.uniforms.uGlow.value = (1.6 + 0.35 * Math.sin(t * 6)) * (0.5 + 0.5 * dim);
+      fishMat.uniforms.uGlow.value = (1.3 + 0.25 * Math.sin(t * 6)) * (0.5 + 0.5 * dim);
       F.sparkT -= dt;
       if (F.sparkT <= 0) { F.sparkT = 0.14; burst(fish.position, GOLD, 1, 0.35, 0.7, 0.7, 0.012, 0.15); }
     }
