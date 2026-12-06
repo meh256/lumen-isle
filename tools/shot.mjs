@@ -37,8 +37,13 @@ ws.onmessage = (m) => {
 };
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-await send('Page.navigate', { url: `http://localhost:8090/?${query}` });
+await send('Page.navigate', { url: `http://localhost:${process.env.LUMEN_PORT || 8090}/?${query}` });
 await sleep(Number(waitMs));
+if (process.env.LUMEN_EVAL) {   // optional: run an expression first (promises awaited), print the result, then wait LUMEN_EVAL_WAIT ms
+  const r = await send('Runtime.evaluate', { returnByValue: true, awaitPromise: true, expression: process.env.LUMEN_EVAL });
+  console.log('eval:', r.exceptionDetails ? 'ERROR ' + (r.exceptionDetails.exception?.description ?? r.exceptionDetails.text) : JSON.stringify(r.result?.value));
+  await sleep(Number(process.env.LUMEN_EVAL_WAIT || 500));
+}
 const info = await send('Runtime.evaluate', { returnByValue: true, expression: `(() => { const r = window.__lumen?.renderer; return r ? { calls: r.info.render.calls, tris: r.info.render.triangles, geos: r.info.memory.geometries, tex: r.info.memory.textures } : 'no renderer'; })()` });
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 writeFileSync(out, Buffer.from(shot.data, 'base64'));

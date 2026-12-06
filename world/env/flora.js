@@ -332,6 +332,54 @@ export function buildFlora() {
     if (rand() < 0.75) { const a = rand() * 6.283, e = isletEdge(I, a) * 0.5, x = I.x + Math.cos(a) * e, z = I.z + Math.sin(a) * e, s = R(1.5, 2.6); col.copy(pick(CRYS)); P.crystal.add(x, isletHeight(I, x, z), z, rand() * 6, s, s * 1.2, s, col); }
   }
 
+  // ---- the east lobe (town + park): its own passes, after everything else, so the old island keeps its exact layout
+  {
+    const lobePt = () => [R(52, 120), R(-34, 76)];
+    const inLobe = (s) => s.r > 60 && s.r < s.R - 3;
+    for (let i = 0, n = 0; i < 3000 && n < 85; i++) {
+      const [x, z] = lobePt(), s = sample(x, z);
+      if (!inLobe(s) || s.r > s.R - 4.5 || villageKeepOut(x, z, 1.4) || slopeAt(x, z) < 0.86) continue;
+      const sc = R(0.8, 1.45); if (!free(x, z, 1.7 * sc)) continue;
+      const k = rand() < 0.22 ? 'blossom' : rand() < 0.3 ? 'pine' : 'round';
+      addTree(k, x, z, k === 'blossom' ? sc * 0.9 : sc); n++;
+    }
+    for (let i = 0, n = 0; i < 2500 && n < 70; i++) {
+      const [x, z] = lobePt(), s = sample(x, z);
+      if (!inLobe(s) || !free(x, z, 0.5) || villageKeepOut(x, z, 0.6)) continue;
+      const sc = R(0.7, 1.7); tint(GREENS, 0.15);
+      P.bush.add(x, s.h - 0.05, z, rand() * 6.28, sc, sc * R(0.8, 1.2), sc, col); n++;
+    }
+    for (let i = 0, n = 0; i < 3000 && n < 60; i++) {
+      const [x, z] = lobePt(), s = sample(x, z);
+      if (s.r < 62 || s.r > s.R - 0.5 || !free(x, z, 0.4) || villageKeepOut(x, z, 0.8)) continue;
+      const rim = s.e > 0.3; if (!rim && rand() < 0.7) continue;
+      const sc = rim ? R(0.5, 2.4) : R(0.3, 1.3); tint(ROCKS, 0.1);
+      P.rock.add(x, s.h - 0.12 * sc, z, rand() * 6.28, sc * R(0.8, 1.3), sc * R(0.6, 1.25), sc, col, R(-0.3, 0.3), R(-0.3, 0.3)); n++;
+    }
+    for (let i = 0, n = 0; i < 300 && n < 5; i++) {
+      const [x, z] = lobePt(), s = sample(x, z);
+      if (!inLobe(s) || s.r > s.R - 6 || !free(x, z, 8) || villageKeepOut(x, z, 3)) continue;
+      addCrystal(x, z, R(0.8, 1.6), pick(CRYS)); n++;
+    }
+    for (let i = 0, n = 0; i < 40000 && n < 3600; i++) {
+      const [x, z] = lobePt(), s = sample(x, z);
+      if (s.r < 58 || s.r > s.R - 2 || s.e > 0.65 || villagePaths(x, z, 0.15)) continue;
+      grassColor(x, z, s.h, col).multiplyScalar(R(0.95, 1.25));
+      const sc = R(0.8, 1.6); P.grass[1 + (z < 0 ? 0 : 2)].add(x, s.h - 0.02, z, rand() * 6.28, sc, sc * R(0.8, 1.3), sc, col); n++;
+    }
+    for (let c = 0, n = 0; c < 300 && n < 520; c++) {
+      const [cx, cz] = lobePt(), s0 = sample(cx, cz);
+      if (s0.r < 58 || s0.r > s0.R - 5) continue;
+      const base = pick(FLOWERS), m = 8 + (rand() * 16 | 0), spread = R(1.2, 3.2);
+      for (let k = 0; k < m; k++) {
+        const a = rand() * 6.283, rr = Math.sqrt(rand()) * spread, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr, s = sample(x, z);
+        if (s.r > s.R - 2 || villagePaths(x, z, 0.25)) continue;
+        col.copy(base).multiplyScalar(R(0.85, 1.1)); const sc = R(0.75, 1.5);
+        P.flower.add(x, s.h - 0.01, z, rand() * 6.28, sc, sc * R(0.8, 1.5), sc, col, R(-0.15, 0.15), R(-0.15, 0.15)); n++;
+      }
+    }
+  }
+
   const add = (pl, geo, mat, name) => { const m = pl.build(geo, mat, name); group.add(m); return m; };
   const meshes = {
     round: add(P.round, roundTreeGeo(), leafMat, 'env-trees-round'),

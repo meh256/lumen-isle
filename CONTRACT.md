@@ -88,3 +88,23 @@ so the player can't walk through walls (player.js calls colliders.resolve when m
 - Coins: listen to ctx.on('score', d) emitted by ring toss (world/interact/extras.js);
   count only throws of the golden toss orbs: d.object?.name startsWith 'toss-orb' (coins = d.points). Persist in localStorage.
 - Toolbox HUD, furniture catalog, placement inside village.playerHouse (wait for the service via ctx.on('service')).
+
+## Round 4: the town, shops and Lumen Park (east lobe)
+- The island is no longer round: `terrain.edgeRadius` has an east lobe (env/terrain.js `LOBE`). Walk limit:
+  `terrain.bounds.radiusAt(x, z)` (player.js uses it); `bounds.radius` is still the round part.
+- Layout data in `world/village/layout.js`: `STREETS`, `SQUARE`, `PARK`, `BUILDINGS` (`SHOPS`, `CONDOS`), `UNITS`, masks
+  (`flatFactor`, `pathDist`, `keepOut`, `inHouse`). Town geometry: `world/village/town.js` (merged into `town-statics`,
+  `town-shells`, `town-furnish`; furnishings are hidden beyond ~50 m). Villager houses are hollow and furnished
+  (`village-furnish`), villagers stand inside their homes at night instead of vanishing.
+- `world/shops.js` + `world/village/stock.js`: goods on each shop's window table are grabbables; grabbing buys
+  (`build.addCoins(-price)`), food is eaten at the mouth. Events: `shop-buy {shop, item, price}`, `shop-eat {item}`.
+- `world/park.js`: Lumen Park. Rides seat the player with `player.ride = { update(dt, rig) }` (null to release).
+- Budget after round 4: ~75-95 draw calls and up to ~390k triangles when the whole town and park are in view. Not yet measured on the headset.
+- `world/village/landmarks.js`: windmill (`town-windmill-sails` spins), lighthouse (`town-lighthouse-beam`, night only), allotment,
+  picnic, hopscotch, town clock. `world/letters.js`: a daily letter at the player's mailbox (`letter-read` event, +5 coins).
+  `world/townlife.js`: animals, hidden stars, town sounds. Wrist menu quick travel: Plaza / Home / Shops / Park.
+- Measured on the Mac (headless): 47-72 draw calls, 280k triangles at the plaza, up to ~367k looking across the fountain square.
+- `world/townlife.js` (+ `world/townlife/`): one shader-animated animal mesh (cat, dog, hens, pigeons), 12 hidden stars
+  (localStorage `lumen-stars`, +10 coins each, +100 for all, respawn at `daybreak`), shop door bells, fountain and hearth loops.
+  Events: `star-found {id, count, total}`, `pet {animal, hand}`. Debug: `window.__lumenTownLife` (`checkStars()` after moving props).
+- `world/park.js`: the roller coaster is rideable too (`__lumenPark.ride('coaster')`, pad at park-local (0.75, -8.5)); the rig only yaws.

@@ -52,7 +52,11 @@ export async function init(ctx) {
   // (ctx.floorFallback: session only gave us a 'local' space whose origin is at head height → stand the rig up)
   function floorAt(x, z) { return Math.max(groundAt(x, z), waterLevel() - WADE_DEPTH) + (ctx.floorFallback && renderer.xr.isPresenting ? 1.6 : 0); }
   function isWater(x, z) { try { return !!terrain()?.isWater?.(x, z); } catch { return false; } }
-  function boundsR() { const r = terrain()?.bounds?.radius; return (Number.isFinite(r) && r > 4 ? r : 60) - EDGE_MARGIN; }
+  function boundsR(x, z) {   // the island is not round (east lobe): ask the terrain for the walkable radius in this direction
+    const bd = terrain()?.bounds; let r = bd?.radius;
+    if (bd?.radiusAt && Number.isFinite(x)) { try { r = bd.radiusAt(x, z); } catch { /* keep the round fallback */ } }
+    return (Number.isFinite(r) && r > 4 ? r : 60) - EDGE_MARGIN;
+  }
 
   // optional solid props published by the environment (standing stones): keep the head out of them
   const STONE_R = 0.85;
@@ -393,7 +397,7 @@ export async function init(ctx) {
   // ───────────────────────────── teleport ─────────────────────────────
   function teleportTo(v, opts = {}) {
     const go = () => {
-      const R = boundsR(); let x = v.x, z = v.z; const d = hyp(x, z);
+      let x = v.x, z = v.z; const R = boundsR(x, z), d = hyp(x, z);
       if (d > R) { x *= R / d; z *= R / d; }
       placeHead(x, z, true);
       if (opts.keepY && Number.isFinite(v.y)) rig.position.y = v.y;
@@ -425,7 +429,7 @@ export async function init(ctx) {
 
   function validLanding(x, z) {
     tp.normal.set(0, 1, 0);
-    if (hyp(x, z) > boundsR()) return false;
+    if (hyp(x, z) > boundsR(x, z)) return false;
     if (isWater(x, z) || insideSolid(x, z, 0.7)) return false;
     if (ctx.get('colliders')?.hits?.(x, z, 0.3)) return false;   // inside a village wall / prop
     const h = groundAt(x, z);
@@ -515,7 +519,7 @@ export async function init(ctx) {
   function tryMove(dx, dz) {
     const h = headPosition(v4); const hx = h.x, hz = h.z;
     let nx = hx + dx, nz = hz + dz;
-    const R = boundsR(), d = hyp(nx, nz);
+    const R = boundsR(nx, nz), d = hyp(nx, nz);
     if (d > R) { nx *= R / d; nz *= R / d; }
     const solid = insideSolid(nx, nz, STONE_R);
     if (solid) { // slide around it
@@ -668,8 +672,11 @@ export async function init(ctx) {
       act: () => { settings.turn = settings.turn === 'snap' ? 'smooth' : 'snap'; } },
     { id: 'vig', x: 24, y: 404, w: 464, h: 76, label: () => `Comfort vignette   ${settings.vignette ? 'On' : 'Off'}`, active: () => settings.vignette,
       act: () => { settings.vignette = !settings.vignette; } },
-    { id: 'home', x: 24, y: 512, w: 464, h: 96, label: () => 'Return to plaza', primary: true, active: () => false,
-      act: () => { sfx('whoosh', { volume: 0.5 }); teleportTo(SPAWN, { fade: true }); } },
+    // quick travel (the island is big now): plaza, your house, Market Street, Lumen Park
+    ...[['home', 'Plaza', () => SPAWN], ['go-house', 'Home', () => { const d = ctx.get('village')?.playerHouse?.door, c = ctx.get('village')?.center; return d && c ? v3.set(d.x + (c.x - d.x) * 0.14, d.y, d.z + (c.z - d.z) * 0.14) : SPAWN; }],
+      ['go-shops', 'Shops', () => v3.set(41.2, 0, 30)], ['go-park', 'Park', () => v3.set(69.6, 0, 30)]].map(([id, text, dest], i) => (
+      { id, x: 24 + i * 118, y: 512, w: 110, h: 96, label: () => text, primary: true, small: true, active: () => false,
+        act: () => { sfx('whoosh', { volume: 0.5 }); teleportTo(dest().clone(), { fade: true }); } })),
   ];
   function rr(x, y, w, h, r) { g2.beginPath(); g2.moveTo(x + r, y); g2.arcTo(x + w, y, x + w, y + h, r); g2.arcTo(x + w, y + h, x, y + h, r); g2.arcTo(x, y + h, x, y, r); g2.arcTo(x, y, x + w, y, r); g2.closePath(); }
   function drawMenu() {
@@ -688,7 +695,7 @@ export async function init(ctx) {
       g.fill();
       g.lineWidth = hov ? 5 : 2; g.strokeStyle = hov ? '#ffffff' : (on ? 'rgba(140,230,255,0.9)' : 'rgba(255,255,255,0.25)'); g.stroke();
       g.fillStyle = flash && !b.primary ? '#1a1838' : '#ffffff';
-      g.font = `600 ${b.primary ? 36 : 30}px system-ui, sans-serif`;
+      g.font = `600 ${b.small ? 27 : b.primary ? 36 : 30}px system-ui, sans-serif`;
       g.fillText(b.label(), b.x + b.w / 2, b.y + b.h / 2 + 2);
     }
     menuTex.needsUpdate = true; ui.dirty = false;
@@ -798,6 +805,7 @@ export async function init(ctx) {
     uiHover: false, menuOpen: false,
     openMenu: (on = true) => setMenuPinned(on),
     spawn: SPAWN,
+    ride: null,   // set to { update(dt, rig) } to seat the player on a ride; set back to null to release
     // for QA over CDP: JSON.stringify(__lumen.get('player').debugState())
     debugState: () => ({
       xr: renderer.xr.isPresenting, rig: [rig.position.x, rig.position.y, rig.position.z, rig.rotation.y].map((n) => +n.toFixed(2)),
@@ -826,8 +834,13 @@ export async function init(ctx) {
     const xr = xrOn();
     syncHands(xr);
     readInput(xr);
-    if (xr) locomotionXR(dt); else { tp.aiming = false; if (!CAM_LOCKED) locomotionDesktop(dt); }
-    if (xr || !CAM_LOCKED) followTerrain(dt);
+    if (player.ride) {   // seated on a ride (park): the ride moves the rig; no walking, no teleport, no terrain snap
+      tp.aiming = false; moving = false;
+      try { player.ride.update(dt, rig); } catch (e) { console.warn('[lumen] ride failed', e); player.ride = null; }
+    } else {
+      if (xr) locomotionXR(dt); else { tp.aiming = false; if (!CAM_LOCKED) locomotionDesktop(dt); }
+      if (xr || !CAM_LOCKED) followTerrain(dt);
+    }
     rig.updateMatrixWorld(true);
     updateVelocities(dt);
     emitButtonEvents();

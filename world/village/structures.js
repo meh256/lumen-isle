@@ -2,31 +2,32 @@
 // Everything is flat-shaded vertex-coloured triangle soup (env/util.js `paint`) merged into a handful of meshes.
 import * as THREE from 'three';
 import { paint, merge, rng, C } from '../env/util.js';
-import { V, HOUSES, ROAD, PLAYER_HOUSE } from './layout.js';
+import { V, HOUSES, ROAD, PLAYER_HOUSE, SHOPS, CONDOS, STREETS } from './layout.js';
+import { PRICES } from './stock.js';
 
-const rand = rng(9091);
-const R = (a, b) => a + (b - a) * rand();
-const pick = (arr) => arr[(rand() * arr.length) | 0];
+export const rand = rng(9091);
+export const R = (a, b) => a + (b - a) * rand();
+export const pick = (arr) => arr[(rand() * arr.length) | 0];
 const DEG = Math.PI / 180;
 
-const WOOD = 0x9a744c, WOOD2 = 0x6b4a32, STONE = 0x9a948a, STONE2 = 0x7f7a74, PAVE = 0xb0a388, LAMP = 0xffc36a, GOLD = 0xffcf4a;
-const FLOWERS = [0xffffff, 0xffe066, 0xff8fc8, 0x8fd0ff, 0xc09bff, 0xff7a5c];
+export const WOOD = 0x9a744c, WOOD2 = 0x6b4a32, STONE = 0x9a948a, STONE2 = 0x7f7a74, PAVE = 0xb0a388, LAMP = 0xffc36a, GOLD = 0xffcf4a;
+export const FLOWERS = [0xffffff, 0xffe066, 0xff8fc8, 0x8fd0ff, 0xc09bff, 0xff7a5c];
 
 // per-face colour with a little variation
-const tone = (hex, vary = 0.06) => { const c = C(hex); return (cx, cy, cz, nx, ny, nz, o) => { o.copy(c).multiplyScalar(1 - vary + 2 * vary * rand()); }; };
+export const tone = (hex, vary = 0.06) => { const c = C(hex); return (cx, cy, cz, nx, ny, nz, o) => { o.copy(c).multiplyScalar(1 - vary + 2 * vary * rand()); }; };
 const fnOf = (col, vary) => (typeof col === 'function' ? col : tone(col, vary));
 
-function xf(g, x, y, z, o) {
+export function xf(g, x, y, z, o) {
   if (o.rx) g.rotateX(o.rx); if (o.rz) g.rotateZ(o.rz); if (o.ry) g.rotateY(o.ry);
   g.translate(x, y, z); return g;
 }
-function box(w, h, d, x, y, z, col, o = {}) { return paint(xf(new THREE.BoxGeometry(w, h, d), x, y, z, o), fnOf(col, o.vary), o.glow || 0, 0); }
-function cyl(rt, rb, h, seg, x, y, z, col, o = {}) { return paint(xf(new THREE.CylinderGeometry(rt, rb, h, seg, 1, !!o.open), x, y, z, o), fnOf(col, o.vary), o.glow || 0, 0); }
-function octa(r, x, y, z, col, o = {}) { const g = new THREE.OctahedronGeometry(r, 0); if (o.sy) g.scale(1, o.sy, 1); return paint(xf(g, x, y, z, o), fnOf(col, o.vary), o.glow || 0, 0); }
-function place(list, x, y, z, yaw = 0) { for (const g of list) { if (yaw) g.rotateY(yaw); g.translate(x, y, z); } return list; }
+export function box(w, h, d, x, y, z, col, o = {}) { return paint(xf(new THREE.BoxGeometry(w, h, d), x, y, z, o), fnOf(col, o.vary), o.glow || 0, 0); }
+export function cyl(rt, rb, h, seg, x, y, z, col, o = {}) { return paint(xf(new THREE.CylinderGeometry(rt, rb, h, seg, 1, !!o.open), x, y, z, o), fnOf(col, o.vary), o.glow || 0, 0); }
+export function octa(r, x, y, z, col, o = {}) { const g = new THREE.OctahedronGeometry(r, 0); if (o.sy) g.scale(1, o.sy, 1); return paint(xf(g, x, y, z, o), fnOf(col, o.vary), o.glow || 0, 0); }
+export function place(list, x, y, z, yaw = 0) { for (const g of list) { if (yaw) g.rotateY(yaw); g.translate(x, y, z); } return list; }
 
 // Gable prism, ridge along X, base at y = 0. colour: roof on the slopes, `end` on the gable ends.
-function prism(w, h, d, roofCol, endCol, o = {}) {
+export function prism(w, h, d, roofCol, endCol, o = {}) {
   const a = [-w / 2, 0, d / 2], b = [w / 2, 0, d / 2], c = [w / 2, h, 0], dd = [-w / 2, h, 0], e = [-w / 2, 0, -d / 2], f = [w / 2, 0, -d / 2];
   const P = [a, b, c, a, c, dd, f, e, dd, f, dd, c, e, a, dd, b, f, c, a, e, f, a, f, b].flat();
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
@@ -36,24 +37,27 @@ function prism(w, h, d, roofCol, endCol, o = {}) {
     if (ny < -0.9) out.copy(under); else if (ny < 0.2) out.copy(ec).multiplyScalar(0.92 + 0.1 * rand()); else out.copy(rc).multiplyScalar(0.9 + 0.2 * rand());
   }, 0, 0);
 }
-function star(r, depth, x, y, z, o = {}) {
+export function star(r, depth, x, y, z, o = {}) {
   const s = new THREE.Shape();
   for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, rr = i % 2 ? r * 0.45 : r; if (i) s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }); g.translate(0, 0, -depth / 2);
   return paint(xf(g, x, y, z, o), tone(GOLD, 0.05), o.glow ?? 1, 0);
 }
 
-// ---------------------------------------------------------------- sign atlas (one 1024x512 canvas texture)
-const CELLS = {
+// ---------------------------------------------------------------- sign atlas (one 1024x1024 canvas texture)
+const AW = 1024, AH = 1024;
+export const CELLS = {
   village: [0, 0, 512, 128], home: [512, 0, 512, 128], notice: [0, 192, 512, 320],
   stallA: [512, 192, 256, 64], stallB: [768, 192, 256, 64],
 };
 function makeSignAtlas(names) {
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
+  const cv = document.createElement('canvas'); cv.width = AW; cv.height = AH;
   const g = cv.getContext('2d');
-  g.fillStyle = '#ecd9ab'; g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = '#ecd9ab'; g.fillRect(0, 0, AW, AH);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  const frame = (x, y, w, h, bg = '#f0e0b4') => { g.fillStyle = bg; g.fillRect(x, y, w, h); g.strokeStyle = '#7a5530'; g.lineWidth = 6; g.strokeRect(x + 5, y + 5, w - 10, h - 10); };
+  const frame = (x, y, w, h, bg = '#f0e0b4', edge = '#7a5530') => { g.fillStyle = bg; g.fillRect(x, y, w, h); g.strokeStyle = edge; g.lineWidth = 6; g.strokeRect(x + 5, y + 5, w - 10, h - 10); };
+  const cell = (key, x, y, w, h, bg, edge) => { CELLS[key] = [x, y, w, h]; frame(x, y, w, h, bg, edge); };
+  const fit = (text, cx, cy, maxW, px, font = 'Georgia, serif', weight = 700) => { let s = px; do { g.font = `${weight} ${s}px ${font}`; s -= 2; } while (g.measureText(text).width > maxW && s > 10); g.fillText(text, cx, cy + 2); };
   frame(0, 0, 512, 128); g.fillStyle = '#5a3a1c'; g.font = '700 62px Georgia, serif'; g.fillText('Lumen Village', 256, 66);
   frame(512, 0, 512, 128, '#fff3cf'); g.fillStyle = '#b3541e'; g.font = '700 64px Georgia, serif'; g.fillText('★ Your Home ★', 768, 66);
   names.forEach((n, i) => {
@@ -66,69 +70,195 @@ function makeSignAtlas(names) {
   frame(0, 192, 512, 320, '#f6ecd0');
   g.fillStyle = '#7a2c1c'; g.font = '700 40px Georgia, serif'; g.fillText('VILLAGE NOTICES', 256, 236);
   g.fillStyle = '#3c2a18'; g.font = '600 25px Georgia, serif';
-  ['★ Ring toss by the lagoon pays coins!', 'Spend them furnishing your new home', '(the big house with the blue roof).',
-    '• Fish are biting off the pier.', '• Lumi the wisp loves a held-up orb.', '• Ring the plaza gong at sunset!']
+  ['★ Ring toss by the lagoon pays coins!', 'Spend them in the Market Street shops', 'or on furniture for your home.',
+    '• NEW: Lumen Park is open, past the fountain!', '• Neighbours love a visit. Doors are open.', '• Ring the plaza gong at sunset!']
     .forEach((l, i) => g.fillText(l, 256, 286 + i * 38));
+  // ---- town: two menu boards, shop fascias, condo names, door plates, street signs, price tags
+  cell('menuA', 512, 256, 256, 256, '#2f3a34', '#c9a66b');
+  g.fillStyle = '#ffe9b0'; fit('TODAY', 640, 292, 200, 40);
+  g.fillStyle = '#f4f0e6'; g.font = '600 24px system-ui, sans-serif';
+  ['Cookie ........ 3', 'Cupcake ...... 5', 'Lollipop ...... 3', 'Ice cream .... 5'].forEach((l, i) => g.fillText(l, 640, 344 + i * 36));
+  g.fillStyle = '#ffd66b'; g.font = 'italic 600 20px Georgia, serif'; g.fillText('hold it up to your mouth!', 640, 488);
+  cell('menuB', 768, 256, 256, 256, '#fff6e0', '#b3541e');
+  g.fillStyle = '#b3541e'; fit('HOW TO SHOP', 896, 292, 220, 34);
+  g.fillStyle = '#3c2a18'; g.font = '600 22px system-ui, sans-serif';
+  ['Pick something up', 'from the table by', 'the window. Coins', 'pay for it by', 'themselves!'].forEach((l, i) => g.fillText(l, 896, 340 + i * 32));
+  SHOPS.forEach((b, i) => {
+    const x = (i % 2) * 512, y = 512 + ((i / 2) | 0) * 96, [c1, c2] = b.awning.map((c) => '#' + c.toString(16).padStart(6, '0'));
+    cell('shop' + i, x, y, 512, 96, c2, c1); g.fillStyle = c1 === '#ffffff' ? '#5a3a1c' : c1; fit(b.name, x + 256, y + 48, 440, 58);
+  });
+  cell('market', 512, 704, 512, 96, '#fff3cf', '#b3541e'); g.fillStyle = '#7a2c1c'; fit('★ Market Street ★', 768, 752, 440, 52);
+  CONDOS.forEach((b, i) => { cell('condo' + i, i * 320, 800, 320, 64, '#f4ecd8', '#5a3a1c'); g.fillStyle = '#4a3018'; fit(b.name, i * 320 + 160, 832, 280, 36); });
+  CONDOS.flatMap((b) => b.units).forEach((n, i) => { cell('unit' + i, i * 112, 864, 112, 48, '#f0e0b4'); g.fillStyle = '#4a3018'; fit(n, i * 112 + 56, 888, 90, 28); });
+  [['Gate Lane', '#2f6a4a'], ['Market St', '#2f6a4a'], ['Condo Row', '#2f6a4a'], ['Park Ave', '#2f6a4a']].forEach(([n, bg], i) => {
+    cell('street' + i, i * 256, 912, 256, 48, bg, '#f4f0e6'); g.fillStyle = '#ffffff'; fit(n, i * 256 + 128, 936, 220, 30, 'system-ui, sans-serif'); });
+  PRICES.forEach((n, i) => {
+    cell('price' + n, i * 96, 960, 96, 64, '#fffbe8', '#c9962b');
+    g.fillStyle = '#f2b632'; g.beginPath(); g.arc(i * 96 + 28, 992, 13, 0, 6.3); g.fill(); g.strokeStyle = '#a8741a'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#3c2a18'; g.font = '800 34px system-ui, sans-serif'; g.fillText(String(n), i * 96 + 64, 994);
+  });
+  cell('open', 768, 960, 256, 64, '#2f6a4a', '#f4f0e6'); g.fillStyle = '#ffffff'; fit('OPEN · come in!', 896, 992, 220, 30, 'system-ui, sans-serif');
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   return tex;
 }
 // a w x h quad facing +Z showing an atlas cell
-function signQuad(cell, w, h, x, y, z, yaw = 0) {
+export function signQuad(cell, w, h, x, y, z, yaw = 0) {
   const [cx, cy, cw, ch] = CELLS[cell], g = new THREE.PlaneGeometry(w, h);
-  const u0 = cx / 1024, u1 = (cx + cw) / 1024, v1 = 1 - cy / 512, v0 = 1 - (cy + ch) / 512, uv = g.attributes.uv;
+  const u0 = cx / AW, u1 = (cx + cw) / AW, v1 = 1 - cy / AH, v0 = 1 - (cy + ch) / AH, uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) > 0.5 ? u1 : u0, uv.getY(i) > 0.5 ? v1 : v0);
   if (yaw) g.rotateY(yaw); g.translate(x, y, z);
   return g;
 }
 
-// ---------------------------------------------------------------- villager houses (closed, cheap)
-function villagerHouse(h, nameCell, signs) {
-  const L = [], S = [], { w, d } = h, H = h.h, base = 0.25, y0 = base + H, trim = h.trim;
-  L.push(box(w + 0.3, 0.6, d + 0.3, 0, -0.05, 0, STONE, { vary: 0.08 }));
-  L.push(box(w, H, d, 0, base + H / 2, 0, h.wall, { vary: 0.035 }));
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) L.push(box(0.2, H, 0.2, sx * w / 2, base + H / 2, sz * d / 2, trim));
-  L.push(box(w + 0.14, 0.16, d + 0.14, 0, y0 - 0.08, 0, trim));
-  let chY = y0 + 1.0;
-  if (h.roof === 'gableX') L.push(prism(w + 0.8, 1.5, d + 0.9, h.roofCol, h.wall, { }), null);
-  else if (h.roof === 'tall') { L.push(prism(w + 0.7, 2.5, d + 0.8, h.roofCol, h.wall), null); chY = y0 + 1.5; }
-  else if (h.roof === 'gableZ') L.push(prism(d + 0.8, 1.6, w + 0.9, h.roofCol, h.wall, { ry: Math.PI / 2 }), null);
+// ---------------------------------------------------------------- villager houses (doors open: walk right in)
+export const VH = { T: 0.16, DOOR_HALF: 0.58, DOOR_H: 1.95 };
+// lit interior pieces (they glow softly so rooms read well by day and feel cosy at night)
+// (tagged as furnishings: they go into separate meshes that are hidden when the player is far away)
+const furn = (g) => { g.userData.f = 1; return g; };
+export const fb = (w, h, d, x, y, z, col, o = {}) => furn(box(w, h, d, x, y, z, col, { glow: 0.75, vary: 0.06, ...o }));
+export const fc = (rt, rb, h, seg, x, y, z, col, o = {}) => furn(cyl(rt, rb, h, seg, x, y, z, col, { glow: 0.75, vary: 0.06, ...o }));
+export const fo = (r, x, y, z, col, o = {}) => furn(octa(r, x, y, z, col, { glow: 0.75, ...o }));
+export const splitFurnish = (list, shell, furnish) => { for (const g of list) (g.userData.f ? furnish : shell).push(g); };
+// a small themed corner for each villager, around (x, z) on the floor
+function jobProp(job, x, z, roofCol) {
+  const P = [];
+  if (job === 'baker') {
+    P.push(fc(0.3, 0.26, 0.7, 8, x, 0.35, z, 0xb98a5a), fc(0.27, 0.27, 0.04, 8, x, 0.71, z, 0xfff8ea));                    // flour barrel
+    P.push(fb(0.5, 0.2, 0.36, x + 0.55, 0.1, z + 0.1, 0xc9a26a, { ry: 0.3 }));                                              // bread basket
+    for (let i = 0; i < 4; i++) P.push(fo(0.11, x + 0.42 + i * 0.09, 0.26, z + 0.12 + R(-0.06, 0.06), 0xd9a05a, { sy: 0.6 }));
+    P.push(fb(0.05, 0.9, 0.05, x - 0.32, 0.45, z - 0.2, WOOD2, { rz: 0.2 }), fb(0.3, 0.02, 0.22, x - 0.4, 0.92, z - 0.2, WOOD)); // peel
+  } else if (job === 'fisher') {
+    for (let i = 0; i < 3; i++) P.push(fb(0.03, 1.9, 0.03, x - 0.2 + i * 0.16, 0.95, z + 0.1, [0x8a5a34, 0x3f7fa8, 0xd9463a][i], { rz: -0.1 + i * 0.06, rx: 0.12 }));
+    P.push(fc(0.2, 0.16, 0.3, 8, x + 0.5, 0.15, z, 0x6f8fa8), fo(0.1, x + 0.5, 0.33, z, 0xffb060, { sy: 0.5 }));            // bucket + a fish
+    P.push(fb(0.7, 0.3, 0.06, x + 0.1, 1.75, z + 0.42, WOOD), fo(0.2, x + 0.1, 1.76, z + 0.36, 0x6fd0e8, { sy: 0.45 }));      // trophy fish
+  } else if (job === 'gardener') {
+    P.push(fc(0.26, 0.2, 0.4, 8, x, 0.2, z, 0xc77b4a));
+    for (let i = 0; i < 5; i++) P.push(fo(0.2, x + R(-0.2, 0.2), 0.62 + i * 0.16, z + R(-0.2, 0.2), [0x4f9e3c, 0x69b244, 0x3f9150][i % 3], { sy: 1.3 }));
+    for (let i = 0; i < 3; i++) P.push(fc(0.11, 0.08, 0.16, 6, x + 0.5 + i * 0.26, 0.08, z + 0.15, 0xc77b4a), fo(0.09, x + 0.5 + i * 0.26, 0.24, z + 0.15, pick(FLOWERS)));
+    P.push(fb(0.04, 1.2, 0.04, x - 0.4, 0.6, z + 0.3, WOOD2, { rz: 0.15 }), fb(0.22, 0.26, 0.03, x - 0.5, 0.14, z + 0.3, 0x8f9aa0)); // spade
+  } else if (job === 'elder') {
+    P.push(fb(0.9, 1.7, 0.3, x + 0.1, 0.85, z + 0.25, WOOD2));
+    for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) P.push(fb(0.1, 0.26, 0.2, x - 0.25 + i * 0.13, 0.3 + r * 0.4, z + 0.16, [0x7d5a8c, 0xc8553d, 0x3f6fb5, 0x5f8a4e, 0xd8a03c][(i + r) % 5]));
+    P.push(fc(0.12, 0.16, 0.5, 6, x - 0.55, 0.25, z - 0.25, WOOD), fo(0.17, x - 0.55, 0.66, z - 0.25, 0x9fe8ff, { glow: 2.6 }));  // crystal ball
+  } else if (job === 'kid') {
+    const cols = [0xd9463a, 0x3f8fd9, 0xffcf4a, 0x5fb46a];
+    for (let i = 0; i < 6; i++) P.push(fb(0.2, 0.2, 0.2, x - 0.3 + (i % 3) * 0.22, 0.1 + ((i / 3) | 0) * 0.2, z + R(-0.05, 0.05), cols[i % 4], { ry: R(0, 0.6) }));
+    P.push(fo(0.16, x + 0.55, 0.16, z - 0.1, 0xff8fc8), fo(0.1, x + 0.3, 0.1, z - 0.4, 0x8fd0ff));                              // balls
+    P.push(fb(0.5, 0.5, 0.03, x, 1.7, z + 0.42, 0xff7a5c, { rz: 0.78 }), fb(0.03, 0.5, 0.02, x + 0.05, 1.25, z + 0.42, 0xfff2dc, { rz: 0.3 })); // kite
+  } else if (job === 'tinkerer') {
+    P.push(fb(1.3, 0.08, 0.5, x + 0.2, 0.82, z + 0.2, WOOD), fb(0.08, 0.8, 0.08, x - 0.35, 0.4, z + 0.2, WOOD2), fb(0.08, 0.8, 0.08, x + 0.75, 0.4, z + 0.2, WOOD2));
+    for (let i = 0; i < 4; i++) P.push(fc(0.1 + 0.03 * (i % 2), 0.1 + 0.03 * (i % 2), 0.04, 8, x - 0.2 + i * 0.28, 0.9, z + 0.2, [0xc9962b, 0x8f9aa0, 0xb5683c][i % 3], { rx: i % 2 ? 0 : 1.2 }));
+    P.push(fb(0.16, 0.22, 0.16, x + 0.7, 0.97, z + 0.25, 0x3a3a44), fo(0.07, x + 0.7, 1.14, z + 0.25, 0x8fe8ff, { glow: 2.5 }));  // little glowing gadget
+  } else if (job === 'trader') {
+    P.push(fb(0.6, 0.5, 0.6, x, 0.25, z, WOOD, { ry: 0.2 }), fb(0.5, 0.42, 0.5, x + 0.05, 0.71, z, 0xb98a5a, { ry: -0.3 }), fb(0.55, 0.45, 0.55, x + 0.65, 0.22, z + 0.1, WOOD2, { ry: 0.5 }));
+    P.push(fc(0.22, 0.2, 0.5, 8, x - 0.6, 0.25, z + 0.1, 0x8a5a3a), fb(0.4, 0.03, 0.03, x + 0.65, 0.62, z + 0.1, 0xc9962b), fc(0.1, 0.1, 0.02, 8, x + 0.47, 0.54, z + 0.1, 0xc9962b), fc(0.1, 0.1, 0.02, 8, x + 0.83, 0.54, z + 0.1, 0xc9962b));
+  } else { // stargazer
+    P.push(fb(0.03, 1.1, 0.03, x - 0.15, 0.55, z, WOOD2, { rz: 0.22 }), fb(0.03, 1.1, 0.03, x + 0.15, 0.55, z, WOOD2, { rz: -0.22 }), fb(0.03, 1.1, 0.03, x, 0.55, z - 0.16, WOOD2, { rx: 0.22 }));
+    P.push(fc(0.07, 0.1, 0.9, 8, x, 1.25, z + 0.1, 0xc9962b, { rx: 1.0 }));                                                     // telescope
+    P.push(fb(0.9, 0.7, 0.03, x + 0.2, 1.6, z + 0.44, 0x26305a));
+    for (let i = 0; i < 7; i++) P.push(fo(0.035, x - 0.15 + R(0, 0.7), 1.35 + R(0, 0.5), z + 0.42, 0xffe9a0, { glow: 2.5 }));
+  }
+  return P;
+}
+function villagerHouse(h, nameCell, job) {
+  const I = [], X = [], S = [], col = [], { w, d } = h, T = VH.T, H = h.h + 0.25, trim = h.trim, DH = VH.DOOR_HALF;
+  const EXT = C(h.wall), INT = C(0xf7e8cb), WD = C(WOOD), WD2 = C(0x7a5636);
+  const extFn = (cx, cy, cz, nx, ny, nz, o) => { if (nz > 0.5) { o.copy(EXT).multiplyScalar(0.96 + 0.07 * rand()); return 0; } o.copy(INT).multiplyScalar(0.94 + 0.1 * rand()); return 1; };
+  const woodIn = (cx, cy, cz, nx, ny, nz, o) => { o.copy(WD).lerp(WD2, rand() * 0.7); return 0.8; };
+  const win = (a, b) => ({ u0: a, u1: b, y0: 0.95, y1: 1.75 });
+  const two = w >= 4.6, wxs = two ? [-1, 1] : [1], wx = w / 2 - 1.0;
+  // ---- shell: four walls with real window openings and an open doorway
+  I.push(...place(wall(w, [{ u0: -DH, u1: DH, y0: 0, y1: VH.DOOR_H }, ...wxs.map((sx) => win(sx * wx - 0.4, sx * wx + 0.4))], extFn, trim, H, T), 0, 0, d / 2 - T / 2, 0));
+  I.push(...place(wall(w, [], extFn, trim, H, T), 0, 0, -(d / 2 - T / 2), Math.PI));
+  I.push(...place(wall(d - 2 * T, [win(-0.45, 0.45)], extFn, trim, H, T), w / 2 - T / 2, 0, 0, Math.PI / 2));
+  I.push(...place(wall(d - 2 * T, [win(-0.45, 0.45)], extFn, trim, H, T), -(w / 2 - T / 2), 0, 0, -Math.PI / 2));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) X.push(box(0.2, H, 0.2, sx * w / 2, H / 2, sz * d / 2, trim));
+  { // ceiling plate (trim outside, lit plaster underneath) + plank floor
+    const g = new THREE.BoxGeometry(w + 0.14, 0.14, d + 0.14), TR = C(trim);
+    I.push(paint(xf(g, 0, H - 0.07, 0, {}), (cx, cy, cz, nx, ny, nz, o) => { if (ny < -0.5) { o.copy(INT).multiplyScalar(0.9); return 0.9; } o.copy(TR); return 0; }, 0, 0));
+    I.push(paint(xf(new THREE.BoxGeometry(w - 2 * T, 0.06, d - 2 * T, 1, 1, 8), 0, 0.01, 0, {}), woodIn, 0, 0));
+  }
+  // ---- roof (same silhouettes as before) + chimney
+  let chY = H + 1.0;
+  if (h.roof === 'gableX') X.push(prism(w + 0.8, 1.5, d + 0.9, h.roofCol, h.wall, { }));
+  else if (h.roof === 'tall') { X.push(prism(w + 0.7, 2.5, d + 0.8, h.roofCol, h.wall)); chY = H + 1.5; }
+  else if (h.roof === 'gableZ') X.push(prism(d + 0.8, 1.6, w + 0.9, h.roofCol, h.wall, { ry: Math.PI / 2 }));
   else { // hip
     const g = new THREE.ConeGeometry(1, 1.7, 4, 1); g.rotateY(Math.PI / 4); g.scale((w / 2 + 0.45) / 0.7071, 1, (d / 2 + 0.45) / 0.7071); g.translate(0, 0.85, 0);
     const rc = C(h.roofCol), un = C(WOOD2);
-    L.push(paint(g, (cx, cy, cz, nx, ny, nz, o) => { if (ny < -0.9) o.copy(un); else o.copy(rc).multiplyScalar(0.88 + 0.22 * rand()); }, 0, 0), null);
+    X.push(paint(g, (cx, cy, cz, nx, ny, nz, o) => { if (ny < -0.9) o.copy(un); else o.copy(rc).multiplyScalar(0.88 + 0.22 * rand()); }, 0, 0));
   }
-  L.pop(); L[L.length - 1].translate(0, y0, 0);
-  // door (shut) + step + name plate
-  L.push(box(0.95, 1.75, 0.1, 0, base + 0.875, d / 2 + 0.04, WOOD2, { vary: 0.1 }));
-  L.push(box(1.2, 0.12, 0.16, 0, base + 1.8, d / 2 + 0.05, trim), box(0.12, 1.8, 0.14, -0.54, base + 0.9, d / 2 + 0.05, trim), box(0.12, 1.8, 0.14, 0.54, base + 0.9, d / 2 + 0.05, trim));
-  L.push(box(0.07, 0.07, 0.06, 0.32, base + 0.85, d / 2 + 0.11, GOLD, { glow: 0.4 }));
-  L.push(box(1.4, 0.25, 0.7, 0, 0.125, d / 2 + 0.35, STONE2, { vary: 0.08 }));
-  L.push(box(0.92, 0.3, 0.05, 0, base + 2.03, d / 2 + 0.08, WOOD));
-  S.push(signQuad(nameCell, 0.8, 0.24, 0, base + 2.03, d / 2 + 0.11));
-  // windows (warm panes that glow at night), shutters in the roof colour, flower boxes at the front
-  const pane = (x, y, z, ry) => {
-    L.push(box(0.72, 0.72, 0.08, x, y, z, 0xffe9b0, { ry, glow: 1, vary: 0.03 }));
-    L.push(box(0.76, 0.05, 0.1, x, y, z, trim, { ry }), box(0.05, 0.76, 0.1, x, y, z, trim, { ry }));
-  };
-  const wx = w / 2 - 0.95, wy = base + 1.3;
-  for (const sx of w >= 4.6 ? [-1, 1] : [1]) {
-    const x = sx * wx; pane(x, wy, d / 2 + 0.02, 0);
-    L.push(box(0.2, 0.8, 0.05, x - 0.48, wy, d / 2 + 0.04, h.roofCol), box(0.2, 0.8, 0.05, x + 0.48, wy, d / 2 + 0.04, h.roofCol));
-    L.push(box(0.95, 0.18, 0.22, x, wy - 0.5, d / 2 + 0.13, WOOD, { vary: 0.1 }), box(0.85, 0.1, 0.16, x, wy - 0.38, d / 2 + 0.13, 0x4f9e3c, { vary: 0.15 }));
-    for (let i = 0; i < 4; i++) L.push(octa(0.075, x - 0.33 + i * 0.22, wy - 0.28 + R(-0.02, 0.03), d / 2 + 0.13, pick(FLOWERS), { glow: 0.25 }));
+  X[X.length - 1].translate(0, H, 0);
+  const chx = w * 0.24, chz = -d * 0.14;
+  X.push(box(0.5, 1.9, 0.5, chx, chY - 0.2, chz, 0xa8604a, { vary: 0.1 }), box(0.64, 0.1, 0.64, chx, chY + 0.78, chz, STONE2));
+  // ---- outside: stone skirt, door frame + step + name plate, shutters, flower boxes, a wall lantern
+  X.push(box(w + 0.3, 0.3, 0.14, 0, 0.1, -(d / 2 + 0.06), STONE, { vary: 0.08 }));
+  for (const sx of [-1, 1]) {
+    X.push(box(0.14, 0.3, d + 0.3, sx * (w / 2 + 0.06), 0.1, 0, STONE, { vary: 0.08 }));
+    const fw = w / 2 - DH - 0.1; X.push(box(fw, 0.3, 0.14, sx * (DH + 0.1 + fw / 2), 0.1, d / 2 + 0.06, STONE, { vary: 0.08 }));
+    X.push(box(0.12, VH.DOOR_H + 0.1, T + 0.1, sx * (DH + 0.04), VH.DOOR_H / 2, d / 2 - T / 2, trim, { glow: 0.3 }));
   }
-  pane(w / 2 + 0.02, wy, 0, Math.PI / 2); pane(-w / 2 - 0.02, wy, 0, Math.PI / 2); pane(0, wy, -d / 2 - 0.02, 0);
-  // chimney
-  const cx = w * 0.24, cz = -d * 0.14;
-  L.push(box(0.5, 1.9, 0.5, cx, chY - 0.2, cz, 0xa8604a, { vary: 0.1 }), box(0.64, 0.1, 0.64, cx, chY + 0.78, cz, STONE2));
-  return { L, S, smoke: [cx, chY + 0.9, cz] };
+  X.push(box(2 * DH + 0.32, 0.14, T + 0.12, 0, VH.DOOR_H + 0.07, d / 2 - T / 2, trim, { glow: 0.3 }));
+  X.push(box(1.5, 0.07, 0.8, 0, 0.035, d / 2 + 0.42, STONE2, { vary: 0.08 }), box(1.0, 0.025, 0.5, 0, 0.085, d / 2 + 0.4, 0xc77b4a, { vary: 0.1 }));   // step + doormat
+  X.push(box(0.92, 0.3, 0.05, 0, VH.DOOR_H + 0.34, d / 2 + 0.04, WOOD));
+  S.push(signQuad(nameCell, 0.8, 0.24, 0, VH.DOOR_H + 0.34, d / 2 + 0.07));
+  X.push(box(0.05, 0.05, 0.26, -DH - 0.3, 1.95, d / 2 + 0.13, WOOD2), box(0.16, 0.22, 0.16, -DH - 0.3, 1.78, d / 2 + 0.24, LAMP, { glow: 1 }), box(0.22, 0.04, 0.22, -DH - 0.3, 1.9, d / 2 + 0.24, WOOD2));
+  for (const sx of wxs) {
+    const x = sx * wx, wy = 1.35;
+    X.push(box(0.2, 0.86, 0.05, x - 0.52, wy, d / 2 + 0.03, h.roofCol), box(0.2, 0.86, 0.05, x + 0.52, wy, d / 2 + 0.03, h.roofCol));
+    X.push(box(0.95, 0.18, 0.22, x, wy - 0.56, d / 2 + 0.12, WOOD, { vary: 0.1 }), box(0.85, 0.1, 0.16, x, wy - 0.44, d / 2 + 0.12, 0x4f9e3c, { vary: 0.15 }));
+    for (let i = 0; i < 4; i++) X.push(octa(0.075, x - 0.33 + i * 0.22, wy - 0.34 + R(-0.02, 0.03), d / 2 + 0.12, pick(FLOWERS), { glow: 0.25 }));
+  }
+  // ---- inside: the door swung in, rug, bed, hearth under the chimney, table + stools, shelf, lamp, and a corner for their trade
+  const ix = w / 2 - T, iz = d / 2 - T;
+  I.push(fb(0.06, VH.DOOR_H - 0.06, 0.98, -DH - 0.02, VH.DOOR_H / 2, iz - 0.5, h.roofCol), fb(0.07, 0.07, 0.07, -DH + 0.05, 1.0, iz - 0.86, GOLD, { glow: 1.2 }));
+  I.push(fb(1.9, 0.02, 1.25, 0.1, 0.05, 0.25, h.roofCol), fb(1.6, 0.02, 0.95, 0.1, 0.057, 0.25, 0xf2dfb0), fb(1.2, 0.02, 0.55, 0.1, 0.064, 0.25, h.trim));
+  const bx = -ix + 0.56, bz = -iz + 1.06;
+  I.push(fb(1.0, 0.3, 2.0, bx, 0.2, bz, WOOD2), fb(0.9, 0.14, 1.9, bx, 0.42, bz, 0xfff6e6), fb(0.94, 0.07, 1.15, bx, 0.51, bz + 0.34, h.roofCol),
+    fb(0.6, 0.12, 0.36, bx, 0.53, bz - 0.7, 0xffffff), fb(1.0, 0.85, 0.08, bx, 0.62, bz - 1.0, WOOD2), fb(1.0, 0.45, 0.08, bx, 0.42, bz + 1.0, WOOD2));
+  I.push(fb(0.4, 0.5, 0.4, bx + 0.78, 0.25, bz - 0.75, WOOD), fc(0.035, 0.035, 0.16, 6, bx + 0.78, 0.58, bz - 0.75, 0xfff6e6), fo(0.045, bx + 0.78, 0.71, bz - 0.75, 0xffc36a, { glow: 3, sy: 1.5 }));   // bedside table + candle
+  col.push({ x: bx, z: bz, hx: 0.52, hz: 1.02 });
+  const hx = chx, hz = -iz + 0.24;
+  I.push(fb(1.3, 1.25, 0.48, hx, 0.625, hz, STONE, { vary: 0.1 }), box(0.72, 0.62, 0.12, hx, 0.4, hz + 0.2, 0x241812), fb(1.46, 0.08, 0.58, hx, 1.29, hz, WOOD2));
+  I.push(fb(0.42, 0.09, 0.09, hx, 0.15, hz + 0.24, 0x5a3a22, { ry: 0.3 }), fb(0.42, 0.09, 0.09, hx, 0.2, hz + 0.24, 0x4a2e1a, { ry: -0.35 }));
+  for (let i = 0; i < 3; i++) I.push(fo(0.11 - i * 0.02, hx - 0.12 + i * 0.12, 0.36 + (i % 2) * 0.06, hz + 0.25, [0xff8a2c, 0xffc94a, 0xff5e3a][i], { glow: 3.2, sy: 1.7 }));
+  I.push(fc(0.07, 0.09, 0.2, 6, hx - 0.45, 1.43, hz, 0x6fa8c8), fb(0.3, 0.26, 0.03, hx + 0.1, 1.48, hz - 0.1, 0xfff2dc, { rx: -0.15 }), fo(0.06, hx + 0.48, 1.4, hz, pick(FLOWERS)));   // mantel things
+  col.push({ x: hx, z: hz, hx: 0.66, hz: 0.26 });
+  const tx = ix - 0.8, tz = 0.55;
+  I.push(fc(0.46, 0.46, 0.06, 10, tx, 0.72, tz, WOOD), fc(0.07, 0.11, 0.7, 6, tx, 0.35, tz, WOOD2));
+  I.push(fc(0.13, 0.13, 0.02, 8, tx - 0.12, 0.765, tz + 0.08, 0xfff8ea), fc(0.05, 0.045, 0.1, 6, tx + 0.18, 0.8, tz - 0.1, [0xd9463a, 0x3f8fd9, 0x5fb46a][(w * 10 | 0) % 3]), fo(0.06, tx - 0.12, 0.81, tz + 0.08, 0xe8c07a, { sy: 0.6 }));
+  for (const [sx, sz] of [[-0.62, 0.3], [0.1, -0.68]]) I.push(fc(0.17, 0.17, 0.05, 8, tx + sx, 0.44, tz + sz, WOOD), fc(0.04, 0.05, 0.42, 5, tx + sx, 0.21, tz + sz, WOOD2));
+  col.push({ x: tx, z: tz, r: 0.5 });
+  const sx0 = -ix + 0.14;
+  for (const sy of [1.35, 1.78]) {
+    I.push(fb(0.26, 0.05, 1.1, sx0, sy, 0.95, WOOD));
+    for (let i = 0; i < 5; i++) { const z = 0.5 + i * 0.22; I.push(rand() < 0.5 ? fc(0.06, 0.05, 0.14, 6, sx0, sy + 0.1, z, pick([0xc77b4a, 0x6fa8c8, 0xe8c07a])) : fb(0.16, 0.2, 0.07, sx0, sy + 0.125, z, pick([0x7d5a8c, 0xc8553d, 0x3f6fb5, 0x5f8a4e]))); }
+  }
+  I.push(fb(0.03, 0.4, 0.03, 0, H - 0.3, 0.1, WOOD2), box(0.24, 0.24, 0.24, 0, H - 0.6, 0.1, 0xffd890, { glow: 3.2, ry: 0.78 }), fb(0.32, 0.05, 0.32, 0, H - 0.46, 0.1, WOOD2, { ry: 0.78 }));
+  // ---- homely touches: curtains at every window, a picture and a clock, coat pegs, firewood, slippers, a broom, a sill plant
+  const CUR = C(h.roofCol).lerp(C(0xffffff), 0.35).getHex();
+  for (const sx of wxs) { const x = sx * wx; I.push(fb(0.2, 0.98, 0.03, x - 0.5, 1.36, iz - 0.03, CUR), fb(0.2, 0.98, 0.03, x + 0.5, 1.36, iz - 0.03, CUR), fb(1.3, 0.03, 0.03, x, 1.87, iz - 0.04, WOOD2)); }
+  for (const sx of [-1, 1]) I.push(fb(0.03, 0.98, 0.2, sx * (ix - 0.03), 1.36, -0.55, CUR), fb(0.03, 0.98, 0.2, sx * (ix - 0.03), 1.36, 0.55, CUR), fb(0.03, 0.03, 1.4, sx * (ix - 0.04), 1.87, 0, WOOD2));
+  I.push(fc(0.07, 0.055, 0.1, 6, wxs[0] * wx, 1.0, iz - 0.09, 0xc77b4a), fo(0.08, wxs[0] * wx, 1.14, iz - 0.09, pick(FLOWERS), { sy: 1.2 }));                              // sill plant
+  I.push(fb(0.56, 0.44, 0.03, bx + 0.05, 1.85, -iz + 0.02, WOOD2), fb(0.48, 0.36, 0.035, bx + 0.05, 1.85, -iz + 0.025, pick([0x8fd0ff, 0xffe9b0, 0xbfe8c8])),
+    fb(0.48, 0.12, 0.04, bx + 0.05, 1.73, -iz + 0.027, 0x5fa04e), fo(0.05, bx + 0.18, 1.94, -iz + 0.04, 0xffcf4a, { glow: 1.5 }));                                         // a little landscape
+  I.push(fc(0.17, 0.17, 0.04, 10, -ix + 0.03, 1.95, -0.2, 0xfff8ea, { rz: Math.PI / 2 }), fc(0.19, 0.19, 0.03, 10, -ix + 0.02, 1.95, -0.2, WOOD2, { rz: Math.PI / 2 }),
+    fb(0.02, 0.12, 0.02, -ix + 0.055, 2.0, -0.2, 0x241812), fb(0.02, 0.02, 0.09, -ix + 0.055, 1.95, -0.16, 0x241812));                                                    // wall clock
+  I.push(fb(0.03, 0.06, 0.62, ix - 0.03, 1.62, iz - 0.75, WOOD2), fb(0.07, 0.62, 0.3, ix - 0.07, 1.27, iz - 0.9, h.roofCol), fo(0.11, ix - 0.1, 1.6, iz - 0.56, h.trim, { sy: 0.6 }));   // pegs, coat, hat
+  for (let i = 0; i < 3; i++) I.push(fc(0.065, 0.065, 0.46, 6, hx - 0.92, 0.07 + (i === 2 ? 0.115 : 0), hz + 0.05 + (i === 2 ? 0.065 : i * 0.13), 0x7a5636, { rz: Math.PI / 2 }));       // firewood
+  I.push(fb(0.09, 0.05, 0.2, bx + 0.64, 0.07, bz + 0.35, 0xd9463a), fb(0.09, 0.05, 0.2, bx + 0.76, 0.07, bz + 0.38, 0xd9463a));                                           // slippers
+  I.push(fb(0.03, 1.3, 0.03, ix - 0.14, 0.68, iz - 0.12, WOOD2, { rz: 0.1 }), fb(0.22, 0.2, 0.07, ix - 0.21, 0.1, iz - 0.12, 0xe6c66e));                                   // broom
+  const px = -ix + 0.75, pz = iz - 0.62;
+  I.push(...jobProp(job, px, pz, h.roofCol));
+  col.push({ x: px, z: pz + 0.05, r: 0.42 });
+  return { I, X, S, col, smoke: [chx, chY + 0.9, chz] };
 }
 
 // ---------------------------------------------------------------- the player's house (enterable)
 export const PH = { T: 0.22, H: 2.7, RISE: 1.6, DOOR_HALF: 0.8, DOOR_H: 2.1 };
 // wall in wall-local coords: u along X, outward = +Z, thickness centred on z = 0
-function wall(len, openings, extFn, frameCol) {
-  const L = [], { T, H } = PH, seg = (u0, u1, y0, y1) => { if (u1 - u0 > 0.01 && y1 - y0 > 0.01) L.push(box(u1 - u0, y1 - y0, T, (u0 + u1) / 2, (y0 + y1) / 2, 0, extFn)); };
+export function wall(len, openings, extFn, frameCol, H = PH.H, T = PH.T) {
+  const L = [], seg = (u0, u1, y0, y1) => { if (u1 - u0 > 0.01 && y1 - y0 > 0.01) L.push(box(u1 - u0, y1 - y0, T, (u0 + u1) / 2, (y0 + y1) / 2, 0, extFn)); };
   let u = -len / 2;
   for (const o of [...openings].sort((a, b) => a.u0 - b.u0)) {
     seg(u, o.u0, 0, H); seg(o.u0, o.u1, 0, o.y0); seg(o.u0, o.u1, o.y1, H); u = o.u1;
@@ -208,13 +338,13 @@ function playerHouse(h, signs) {
 }
 
 // ---------------------------------------------------------------- props
-function lantern(L, lamps, x, y, z, yaw = 0) {
+export function lantern(L, lamps, x, y, z, yaw = 0) {
   const P = [cyl(0.05, 0.075, 2.5, 5, 0, 1.25, 0, WOOD2), box(0.55, 0.06, 0.06, 0.22, 2.45, 0, WOOD2), box(0.03, 0.14, 0.03, 0.45, 2.36, 0, WOOD2),
     box(0.2, 0.26, 0.2, 0.45, 2.17, 0, LAMP, { glow: 1, vary: 0.03 }), box(0.28, 0.05, 0.28, 0.45, 2.31, 0, WOOD2), box(0.22, 0.04, 0.22, 0.45, 2.03, 0, WOOD2)];
   L.push(...place(P, x, y, z, yaw));
   lamps.push(new THREE.Vector3(x + 0.45 * Math.cos(yaw), y + 2.17, z - 0.45 * Math.sin(yaw)));
 }
-function fence(L, col, ax, az, bx, bz, y) {
+export function fence(L, col, ax, az, bx, bz, y) {
   const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz), n = Math.max(1, Math.round(len / 1.15)), yaw = -Math.atan2(dz, dx), P = [];
   for (let i = 0; i <= n; i++) P.push(box(0.1, 0.9, 0.1, -len / 2 + (i / n) * len, 0.45, 0, 0xe9dcc0, { vary: 0.05 }));
   P.push(box(len, 0.07, 0.05, 0, 0.72, 0, 0xf2e6cc), box(len, 0.07, 0.05, 0, 0.4, 0, 0xf2e6cc));
@@ -237,10 +367,19 @@ function stall(L, S, col, x, z, yaw, stripes, cell, y) {
 }
 
 // ---------------------------------------------------------------- build everything
-export function buildStructures({ getHeight, colliders, names }) {
-  const L = [], I = [], S = [], smoke = [], lamps = [], Y = V.y;
-  const tex = makeSignAtlas(names);
+export function buildStructures({ getHeight, colliders, jobs = {}, extra = null }) {
+  const L = [], I = [], F = [], S = [], smoke = [], lamps = [], Y = V.y;
+  const LT = [], IT = [], FT = [];   // the town's own statics / shells / furnishings (separate meshes: culled apart from the old village)
+  const tex = makeSignAtlas(HOUSES.filter((h) => h.owner !== 'player').map((h) => h.owner));
   const W2 = (h, lx, ly, lz) => new THREE.Vector3(h.cx + lx * h.c + lz * h.s, Y + ly, h.cz - lx * h.s + lz * h.c);
+  // wall colliders for a w x d shell with one doorway in the front (+Z) wall, centred at local x = doorX
+  const shell = (h, T, doorHalf, doorX, tag) => {
+    const hw = h.w / 2, hd = h.d / 2, add = (lx, lz, ex, ez) => { const p = W2(h, lx, 0, lz); colliders.addBox(p.x, p.z, ex, ez, h.yaw, tag); };
+    add(0, -(hd - T / 2), hw, T / 2); add(hw - T / 2, 0, T / 2, hd); add(-(hw - T / 2), 0, T / 2, hd);
+    const l = doorX - doorHalf + hw, r = hw - doorX - doorHalf;
+    if (l > 0.02) add(-hw + l / 2, hd - T / 2, l / 2, T / 2);
+    if (r > 0.02) add(hw - r / 2, hd - T / 2, r / 2, T / 2);
+  };
 
   // ---- houses
   let ni = 0;
@@ -259,11 +398,12 @@ export function buildStructures({ getHeight, colliders, names }) {
       const sp = W2(h, -2.2, 0, hd + 2.0), mp = W2(h, 2.1, 0, hd + 1.8);
       colliders.addCircle(sp.x, sp.z, 0.12, 'sign'); colliders.addCircle(mp.x, mp.z, 0.15, 'mailbox');
     } else {
-      const r = villagerHouse(h, 'name' + ni++, S);
-      L.push(...place(r.L, h.cx, Y, h.cz, h.yaw));
+      const r = villagerHouse(h, 'name' + ni++, jobs[h.owner] || 'trader');
+      splitFurnish(place(r.I, h.cx, Y, h.cz, h.yaw), I, F); L.push(...place(r.X, h.cx, Y, h.cz, h.yaw));
       for (const q of r.S) { q.rotateY(h.yaw); q.translate(h.cx, Y, h.cz); S.push(q); }
       smoke.push(W2(h, ...r.smoke));
-      colliders.addBox(h.cx, h.cz, h.w / 2 + 0.08, h.d / 2 + 0.08, h.yaw, h.id);
+      shell(h, VH.T, VH.DOOR_HALF, 0, h.id);
+      for (const c of r.col) { const p = W2(h, c.x, 0, c.z); if (c.r) colliders.addCircle(p.x, p.z, c.r, 'furniture'); else colliders.addBox(p.x, p.z, c.hx, c.hz, h.yaw, 'furniture'); }
     }
   }
 
@@ -343,5 +483,7 @@ export function buildStructures({ getHeight, colliders, names }) {
       paver(x, z, R(0.3, 0.4), getHeight(x, z) - 0.02);
     }
   }
-  return { statics: merge(L), interior: merge(I), signs: merge(S), signTexture: tex, smoke, lamps };
+  const moving = extra ? extra({ L: LT, I: IT, F: FT, S, smoke, lamps, colliders, getHeight, Y, W2, shell }) : null;   // the town (village/town.js)
+  const mg = (list) => (list.length ? merge(list) : null);
+  return { statics: merge(L), interior: merge(I), furnish: mg(F), townStatics: mg(LT), townShell: mg(IT), townFurnish: mg(FT), moving, signs: merge(S), signTexture: tex, smoke, lamps };
 }

@@ -26,6 +26,16 @@ Step-by-step guide to share: https://meh256.github.io/lumen-isle/frame.html
 - Ring toss on the west beach, paint light trails with the magic wand, blow bubbles
 - Point at **Lumi** (the fox spirit) and pull the trigger for a guided tour
 - Stay for nightfall: fireflies, aurora, jellyfish lanterns, and a sky whale circling the island
+- Visit the village: every house is open, so walk in and say hello (nobody minds). Your own home has the blue roof
+- Stroll down **Market Street** (through the village's south gate): five shops where coins from ring toss buy toys,
+  cookies, ice cream, flowers and books. Pick a thing up from the table by the window and it's yours; hold food to your mouth to eat it
+- Meet the townsfolk in the flats on **Condo Row**, sit by the fountain, try the playground
+- **Lumen Park**, past the fountain: ride the Ferris wheel and the carousel, watch the roller coaster, pop balloons for coins
+- Pet the town cat and the dog, scatter the pigeons at the fountain, and hunt for the **twelve hidden gold stars**
+- The roller coaster is rideable too: stand on the gold star pad between the striped poles
+- Follow the stepping stones to the **windmill** (north-east meadow) and the **lighthouse** (eastern tip; its beam sweeps at night)
+- Check the mailbox outside your house each morning for a letter from a neighbour (and a little pocket money)
+- The wrist menu has quick travel: Plaza, Home, Shops, Park
 
 ## Run locally
 ```sh

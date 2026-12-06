@@ -7,6 +7,7 @@ import { U, patch, paint, C } from './env/util.js';
 import { V, HOUSES, PLAYER_HOUSE, ROAD, toLocal } from './village/layout.js';
 import { createColliders } from './village/colliders.js';
 import { buildStructures, PH } from './village/structures.js';
+import { buildTown } from './village/town.js';
 import { createVillagers, VILLAGERS } from './village/villagers.js';
 
 export async function init(ctx) {
@@ -49,13 +50,30 @@ export async function init(ctx) {
   ctx.provide('village', village);
 
   // ---------------------------------------------------------------- static geometry
-  const B = buildStructures({ getHeight, colliders, names: VILLAGERS.map((v) => v.name) });
+  const B = buildStructures({ getHeight, colliders, jobs: Object.fromEntries(VILLAGERS.map((v) => [v.name, v.job])), extra: buildTown });
   const group = new THREE.Group(); group.name = 'village'; scene.add(group);
   const glowStatic = { value: 0.15 }, glowInterior = { value: 0.25 };
   const mk = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.matrixAutoUpdate = false; group.add(m); return m; };
   const statics = mk(B.statics, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { glow: glowStatic }), 'village-statics');
   const home = mk(B.interior, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), { glow: glowInterior }), 'village-player-house');
   const signs = mk(B.signs, new THREE.MeshLambertMaterial({ map: B.signTexture }), 'village-signs');
+  // furnishings + the town are separate meshes so they can be culled apart (and furnishings hidden from far away)
+  const furnish = B.furnish && mk(B.furnish, home.material, 'village-furnish');
+  const townStatics = B.townStatics && mk(B.townStatics, statics.material, 'town-statics');
+  const townShell = B.townShell && mk(B.townShell, home.material, 'town-shells');
+  const townFurnish = B.townFurnish && mk(B.townFurnish, home.material, 'town-furnish');
+  for (const m of group.children) m.geometry.computeBoundingSphere();
+  const _hp = new THREE.Vector3();
+  // the two moving landmarks: windmill sails (always turning) and the lighthouse beam (night only)
+  let sails = null, beam = null;
+  if (B.moving?.sails) {
+    const s = B.moving.sails; sails = new THREE.Mesh(s.geo, statics.material); sails.name = 'town-windmill-sails';
+    sails.position.set(s.x, s.y, s.z); sails.rotation.set(0, s.yaw, 0, 'YXZ'); group.add(sails);
+  }
+  if (B.moving?.beam) {
+    const b = B.moving.beam; beam = new THREE.Mesh(b.geo, new THREE.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0.0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, forceSinglePass: true }));
+    beam.name = 'town-lighthouse-beam'; beam.position.set(b.x, b.y, b.z); beam.rotation.z = -0.05; beam.visible = false; beam.renderOrder = 5; group.add(beam);
+  }
 
   // chimney smoke: one instanced mesh, animated entirely in the vertex shader
   let smoke;
@@ -103,6 +121,11 @@ export async function init(ctx) {
     glowStatic.value = 0.12 + 1.15 * night;
     glowInterior.value = 0.2 + 0.42 * night;
     pools.visible = night > 0.03; pools.material.opacity = 0.6 * night;
+    const pl = ctx.get('player'); if (pl?.headPosition) pl.headPosition(_hp); else camera.getWorldPosition(_hp);
+    if (furnish) { const dx = _hp.x - V.x, dz = _hp.z - V.z; furnish.visible = dx * dx + dz * dz < 44 * 44; }
+    if (townFurnish) { const dx = _hp.x - 55, dz = _hp.z - 14, far = dx * dx + dz * dz > 50 * 50; townFurnish.visible = !far; }
+    if (sails) sails.rotation.z = t * 0.5;
+    if (beam) { beam.visible = night > 0.05; if (beam.visible) { beam.rotation.y = t * 0.35; beam.material.opacity = 0.2 * night; } }
     folk.update(dt, t);
   }
   ctx.onUpdate(update);
@@ -110,7 +133,8 @@ export async function init(ctx) {
   // ---------------------------------------------------------------- debug hooks
   const tris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
   const stats = {
-    statics: tris(B.statics), playerHouse: tris(B.interior), signs: tris(B.signs), villagers: folk.tris,
+    statics: tris(B.statics), shells: tris(B.interior), furnish: B.furnish ? tris(B.furnish) : 0, townStatics: B.townStatics ? tris(B.townStatics) : 0,
+    townShells: B.townShell ? tris(B.townShell) : 0, townFurnish: B.townFurnish ? tris(B.townFurnish) : 0, signs: tris(B.signs), villagers: folk.tris,
     smoke: 80 * smoke.count, pools: 14 * pools.count,
   };
   stats.total = Object.values(stats).reduce((a, b) => a + b, 0);

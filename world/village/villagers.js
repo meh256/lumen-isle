@@ -3,7 +3,7 @@
 // OWNER: village agent.
 import * as THREE from 'three';
 import { paint, merge, rng, C } from '../env/util.js';
-import { V, HOUSES, ROAD, TRAIL_LAGOON, TRAIL_PLAZA } from './layout.js';
+import { V, HOUSES, ROAD, TRAIL_LAGOON, TRAIL_PLAZA, SHOPS, UNITS, SQUARE, PARK } from './layout.js';
 
 const rand = rng(31337);
 const R = (a, b) => a + (b - a) * rand();
@@ -12,30 +12,46 @@ const tone = (hex, vary = 0.05) => { const c = C(hex); return (cx, cy, cz, nx, n
 
 export const VILLAGERS = [
   { name: 'Mira', job: 'baker', scale: 1.0, wide: 1.05, skin: 0xf2c9a0, tunic: 0xf4efe6, legs: 0x9a5a4a, hair: 0x7a4a2a, hat: 'toque', hatCol: 0xffffff, accent: '#c8553d', pitch: 0.42, speed: 1.15,
-    haunts: ['m0', 'm0', 's1', 's2', 'door'],
-    lines: ['Morning, neighbour! Fresh rolls at the stall when the sun is up.', 'Ring toss by the lagoon pays coins. Spend them on furniture for your house!', 'Your home is the big one with the blue roof and the gold star.', 'A warm kitchen makes a happy village.'] },
+    haunts: ['k:shop-bakery', 'k:shop-bakery', 'k:shop-bakery', 'm0', 's1', 'door'],
+    lines: ['Morning, neighbour! My bakery on Market Street has cookies and cupcakes.', 'Pick a cookie up from the table by the window, then hold it to your mouth. Yum!', 'Ring toss by the lagoon pays coins. Spend them on furniture for your house!', 'Your home is the big one with the blue roof and the gold star.', 'A warm kitchen makes a happy village.'] },
   { name: 'Tobble', job: 'fisher', scale: 1.08, wide: 1.0, skin: 0xd9a577, tunic: 0x3f7fa8, legs: 0x4a4a5a, hair: 0x3a2a20, hat: 'straw', hatCol: 0xe6c66e, accent: '#3f7fa8', pitch: 0.3, speed: 1.2,
     haunts: ['lagoon', 'lagoon', 's4', 'm1', 'door'],
-    lines: ['Grab the rod on the pier and cast far. The fish are biting!', 'I once hooked a golden fish out there. Keep casting, you will too.', 'Pull when the float dips. Not before!', 'Lumi likes to watch me fish. Cheeky little wisp.'] },
+    lines: ['Grab the rod on the pier and cast far. The fish are biting!', 'I once hooked a golden fish out there. Keep casting, you will too.', 'Pull when the float dips. Not before!', 'Lumi likes to watch me fish. Cheeky little wisp.', 'See the lighthouse past the park? Its beam guides the sky whales home at night.'] },
   { name: 'Wren', job: 'gardener', scale: 0.95, wide: 0.95, skin: 0xe8b890, tunic: 0x5fa04e, legs: 0x6a5a3a, hair: 0xc8642a, hat: 'flower', hatCol: 0xff8fc8, accent: '#4f8a3e', pitch: 0.5, speed: 1.1,
-    haunts: ['s0', 's3', 'r2', 'r4', 'r7', 'door', 'door'],
-    lines: ['Hello! Mind the flower boxes, they are my pride and joy.', 'Hold a glowing orb up high and Lumi will come dancing over.', 'The blossoms glow at night. Stay up and see!', 'A rug is a start, but your house wants furniture. Go win some coins!'] },
+    haunts: ['s0', 's3', 'r2', 'r4', 'r7', 'sqS', 'door', 'door'],
+    lines: ['Hello! Mind the flower boxes, they are my pride and joy.', 'Hold a glowing orb up high and Lumi will come dancing over.', 'The blossoms glow at night. Stay up and see!', 'There is a vegetable garden behind the flats. The pumpkins are enormous this year!', 'A rug is a start, but your house wants furniture. Go win some coins!'] },
   { name: 'Old Fen', job: 'elder', scale: 0.92, wide: 1.0, skin: 0xe6c0a0, tunic: 0x7d5a8c, legs: 0x4a3a5a, hair: 0xececec, hat: 'wizard', hatCol: 0x5a4a9a, accent: '#6a4a8c', pitch: 0.24, speed: 0.8,
-    haunts: ['plaza', 's5', 's5', 's2', 'door'],
-    lines: ['Welcome home, young one. We built that house just for you.', 'Strike the gong in the plaza and the whole island hums along.', 'The standing stones are older than I am. Barely.', 'Lumi the wisp has watched over this isle since before the village.'] },
+    haunts: ['plaza', 's5', 's5', 's2', 'sqW', 'door'],
+    lines: ['Welcome home, young one. We built that house just for you.', 'Strike the gong in the plaza and the whole island hums along.', 'The standing stones are older than I am. Barely.', 'They say twelve golden stars are hidden around the town. Sharp eyes find them.', 'Lumi the wisp has watched over this isle since before the village.'] },
   { name: 'Pip', job: 'kid', scale: 0.68, wide: 1.0, skin: 0xf6d2ac, tunic: 0xffa63a, legs: 0x4a6a9a, hair: 0x5a3a20, hat: 'cap', hatCol: 0xd9463a, accent: '#e0762a', pitch: 0.62, speed: 1.75,
-    haunts: ['s0', 's1', 's2', 's3', 's4', 's5', 'r0', 'r3', 'r6', 'r8', 'm0', 'm1', 'plaza'],
-    lines: ['Hi hi hi! Wanna race around the well?', 'I got THREE rings in a row at ring toss! Coins everywhere!', 'Lumi let me pet her once. She purrs!', 'Bet you can not skip a stone five times on the lagoon.'] },
+    haunts: ['s0', 's2', 's4', 'r0', 'r6', 'm0', 'plaza', 'play', 'play', 'pk', 'pk', 'sqN', 'k:shop-toys', 'door'],
+    lines: ['Hi hi hi! Have you been on the Ferris wheel yet? You can see EVERYTHING!', 'The park is past the fountain. Pop the balloons and you win coins!', 'I got THREE rings in a row at ring toss! Coins everywhere!', 'Lumi let me pet her once. She purrs!', 'Bet you can not skip a stone five times on the lagoon.'] },
   { name: 'Juno', job: 'tinkerer', scale: 1.02, wide: 0.95, skin: 0xc68e62, tunic: 0x3f8f8a, legs: 0x5a4a3a, hair: 0xe07a2a, hat: 'goggles', hatCol: 0x3a3a44, accent: '#2f7f7a', pitch: 0.36, speed: 1.25,
-    haunts: ['m1', 's3', 's0', 'r0', 'door', 'door'],
-    lines: ['Oh, hello! I was just tinkering with the lanterns.', 'Open the toolbox and you can build things inside your home.', 'Every ring you hit at ring toss is coin in your pocket.', 'The crystal xylophone is tuned to the gong. Try them together!'] },
+    haunts: ['m1', 's3', 's0', 'r0', 'cr2', 'pk', 'door', 'door'],
+    lines: ['Oh, hello! I was just tinkering with the lanterns.', 'Open the toolbox and you can build things inside your home.', 'Every ring you hit at ring toss is coin in your pocket.', 'The crystal xylophone is tuned to the gong. Try them together!', 'Open the menu on your wrist to hop straight to the shops or the park.'] },
   { name: 'Bram', job: 'trader', scale: 1.15, wide: 1.2, skin: 0xe0b088, tunic: 0x9a5a3a, legs: 0x3a4a3a, hair: 0x2a2018, hat: 'beret', hatCol: 0x3f7a4a, accent: '#8a4a2a', pitch: 0.2, speed: 0.95,
-    haunts: ['m1', 'm1', 'm1', 'm0', 's4', 'door'],
-    lines: ['Odds and ends, finest on the isle! Chairs, lamps, you name it.', 'Earn coins at the ring toss, then furnish that lovely house of yours.', 'A table by the window, a lamp in the corner. Trust me.', 'Tobble says the fishing is grand off the pier today.'] },
+    haunts: ['m1', 'm1', 'm1', 'm0', 's4', 'mk1', 'door'],
+    lines: ['Odds and ends, finest on the isle! Chairs, lamps, you name it.', 'Earn coins at the ring toss, then furnish that lovely house of yours.', 'A table by the window, a lamp in the corner. Trust me.', 'Tobble says the fishing is grand off the pier today.', 'The windmill on the meadow grinds every loaf Mira bakes. Follow the stepping stones from Condo Row.'] },
   { name: 'Sunni', job: 'stargazer', scale: 0.98, wide: 0.95, skin: 0xa8744e, tunic: 0xf0c83c, legs: 0x5a4a7a, hair: 0x2a2030, hat: 'bun', hatCol: 0xffcf4a, accent: '#b8860b', pitch: 0.48, speed: 1.2,
-    haunts: ['s1', 's4', 'lagoon', 'plaza', 'r5', 'door'],
+    haunts: ['s1', 's4', 'lagoon', 'plaza', 'r5', 'sqE', 'door'],
     lines: ['Lovely light today, is it not?', 'When night falls, look up. The aurora is worth staying awake for.', 'Ring the gong at sunset. It is tradition!', 'Lumi glows brightest by the lagoon after dark.'] },
+  // ---- the townsfolk: they live in the flats on Condo Row and keep the Market Street shops
+  { name: 'Nilo', job: 'tinkerer', scale: 1.0, wide: 1.0, skin: 0xe8b890, tunic: 0xd9463a, legs: 0x3a4a6a, hair: 0x4a3222, hat: 'cap', hatCol: 0x3f8fd9, accent: '#c2382c', pitch: 0.44, speed: 1.2,
+    haunts: ['k:shop-toys', 'k:shop-toys', 'k:shop-toys', 'k:shop-toys', 'sqN', 'door'],
+    lines: ['Welcome to the Toy Box! Pick up anything on the table by the window.', 'A bouncy ball is five coins. It really bounces!', 'Balloons float away if you let go. Hold on tight!', 'The teddy bears are my best work. Fifteen coins and he is yours.'] },
+  { name: 'Tess', job: 'baker', scale: 0.96, wide: 1.0, skin: 0xf2c9a0, tunic: 0xff8fc8, legs: 0x8a3c66, hair: 0xf0d27a, hat: 'toque', hatCol: 0xffd6ea, accent: '#c94f8c', pitch: 0.55, speed: 1.15,
+    haunts: ['k:shop-sweets', 'k:shop-sweets', 'k:shop-sweets', 'k:shop-sweets', 'sqS', 'door'],
+    lines: ['Sugar Cloud is open! Lollipops and ice cream on the table.', 'Hold an ice cream up to your mouth and... gone! Delicious.', 'Three coins for a lollipop. Best deal on the isle.', 'I churn the ice cream with snow from the high peaks.'] },
+  { name: 'Odo', job: 'elder', scale: 0.98, wide: 1.05, skin: 0xd9a577, tunic: 0x4a5a9a, legs: 0x3a3a4a, hair: 0xd8d8d8, hat: 'goggles', hatCol: 0x6a4a2a, accent: '#3a4a8a', pitch: 0.26, speed: 0.9,
+    haunts: ['k:shop-books', 'k:shop-books', 'k:shop-books', 'k:shop-books', 'sqW', 'door'],
+    lines: ['Owl Books. Hoo are you looking for today? Hoo hoo!', 'Take a story book home, five coins. The armchair is free.', 'A reading lantern makes any corner cosy.', 'I have read every book in here. Twice.'] },
+  { name: 'Faye', job: 'gardener', scale: 0.97, wide: 0.95, skin: 0xc68e62, tunic: 0x5fb46a, legs: 0x4a6a3a, hair: 0x2a2018, hat: 'flower', hatCol: 0xffe066, accent: '#3f8a4a', pitch: 0.5, speed: 1.1,
+    haunts: ['k:shop-flowers', 'k:shop-flowers', 'k:shop-flowers', 'k:shop-flowers', 'sqE', 'door'],
+    lines: ['Petal and Pot! Sunflowers are three coins, tulips come in a pot.', 'Flowers make a house a home. Put one on your table!', 'I water the tubs around the fountain every morning.', 'Smell that? Fresh blossoms. Lovely.'] },
 ];
+// what anyone says when you walk into their home (they never mind a visitor)
+const HOME_LINES = ['Come in, come in! Make yourself at home.', 'Oh, a visitor! How lovely. Have a look around.', 'Stay as long as you like, neighbour.', 'Mind the rug! Just kidding. Wander wherever you like.', 'You are always welcome here. The door is never locked.'];
+const linesOf = (v) => (v.atHome ? HOME_LINES : v.def.lines);
 
 // ---------------------------------------------------------------- model
 function buildModel(def, vi) {
@@ -74,13 +90,14 @@ function buildModel(def, vi) {
 }
 
 function makeMaterial(uVA, uVB) {
+  const NV = uVA.length;
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uVA = { value: uVA }; sh.uniforms.uVB = { value: uVB };
     sh.vertexShader = `
 attribute vec4 vdata;
-uniform vec4 uVA[8];   // x, y, z, yaw
-uniform vec4 uVB[8];   // limb swing (rad), right-arm raise (rad), scale, bob
+uniform vec4 uVA[${NV}];   // x, y, z, yaw
+uniform vec4 uVB[${NV}];   // limb swing (rad), right-arm raise (rad), scale, bob
 vec3 vilP; vec3 vilN;
 void vilXf() {
   int vi = int(vdata.x + 0.5);
@@ -111,7 +128,7 @@ void vilXf() {
       .replace('#include <beginnormal_vertex>', 'vilXf();\nvec3 objectNormal = vilN;')
       .replace('#include <begin_vertex>', 'vec3 transformed = vilP;');
   };
-  mat.customProgramCacheKey = () => 'lumen-villagers';
+  mat.customProgramCacheKey = () => 'lumen-villagers-' + NV;
   return mat;
 }
 
@@ -133,14 +150,31 @@ function buildGraph() {
     for (let j = 0; j < 6; j++) { const d = Math.abs(((a - j * 60 + 540) % 360) - 180); if (d < bd - 0.01) { bd = d; best = j; } }
     link('r' + k, 's' + best);
   }
-  for (const h of HOUSES) { add('d' + h.slot, h.doorX, h.doorZ); link('d' + h.slot, 'r' + h.slot); }
+  for (const h of HOUSES) { add('d' + h.slot, h.doorX, h.doorZ); link('d' + h.slot, 'r' + h.slot); add('h' + h.slot, h.inside[0], h.inside[1], h.doorX, h.doorZ); link('h' + h.slot, 'd' + h.slot); }
+  // ---- the town: Gate Lane, Market Street, round the fountain, Park Avenue to the park gate, Condo Row
+  { const [x, z] = polar(90, V.ringR); add('sg', x, z); link('sg', 'r7'); link('sg', 'r8'); }
+  const town = [['gl', 37, 23.5], ['mk0', 37, 30], ['mk1', 44.5, 30], ['mk2', 50.5, 30], ['sqW', SQUARE.x - 3.8, SQUARE.z], ['sqN', SQUARE.x, SQUARE.z - 3.8], ['sqE', SQUARE.x + 3.8, SQUARE.z], ['sqS', SQUARE.x, SQUARE.z + 3.8],
+    ['av', 65.5, 30], ['pk', PARK.gate.x + 2.6, PARK.gate.z], ['cr0', 59, 22.5], ['cr1', 59, 14.5], ['cr2', 59, 6.5], ['cr3', 59, -1.5], ['cr4', 59, -8.2], ['play', 57.2, 16.4]];
+  for (const [k, x, z] of town) add(k, x, z, k === 'play' ? 54.4 : k === 'pk' ? PARK.x : SQUARE.x, k === 'play' ? 17.2 : SQUARE.z);
+  [['sg', 'gl'], ['gl', 'mk0'], ['mk0', 'mk1'], ['mk1', 'mk2'], ['mk2', 'sqW'], ['sqW', 'sqN'], ['sqN', 'sqE'], ['sqE', 'sqS'], ['sqS', 'sqW'], ['sqE', 'av'], ['av', 'pk'],
+    ['sqN', 'cr0'], ['cr0', 'cr1'], ['cr1', 'cr2'], ['cr2', 'cr3'], ['cr3', 'cr4'], ['cr1', 'play']].forEach(([a, b]) => link(a, b));
+  const nearest = (x, z, keys) => { let best = keys[0], bd = 1e9; for (const k of keys) { const n = nodes[id[k]], d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = k; } } return best; };
+  for (const b of SHOPS) {
+    add('sd:' + b.id, b.doorX, b.doorZ); link('sd:' + b.id, nearest(b.doorX, b.doorZ, ['mk0', 'mk1', 'mk2', 'sqW']));
+    add('sm:' + b.id, b.mid[0], b.mid[1]); link('sm:' + b.id, 'sd:' + b.id);
+    add('k:' + b.id, b.spot[0], b.spot[1], b.doorX, b.doorZ); link('k:' + b.id, 'sm:' + b.id);
+  }
+  for (const u of UNITS) {
+    add('ud' + u.index, u.door[0], u.door[1]); link('ud' + u.index, nearest(u.door[0], u.door[1], ['cr0', 'cr1', 'cr2', 'cr3', 'cr4']));
+    add('uh' + u.index, u.inside[0], u.inside[1], u.door[0], u.door[1]); link('uh' + u.index, 'ud' + u.index);
+  }
   let prev = 'r0';
   for (let i = ROAD.length - 2; i >= 0; i--) { add('road' + i, ROAD[i][0], ROAD[i][1]); link(prev, 'road' + i); prev = 'road' + i; }
   prev = 'road1';
   for (let i = 1; i < TRAIL_LAGOON.length; i++) { const last = i === TRAIL_LAGOON.length - 1, k = last ? 'lagoon' : 'lag' + i; add(k, TRAIL_LAGOON[i][0], TRAIL_LAGOON[i][1], 0, -25); link(prev, k); prev = k; }
   add('plaza', TRAIL_PLAZA[1][0], TRAIL_PLAZA[1][1], -6.4, 0); link('road0', 'plaza');
   for (const n of nodes) n.far = Math.hypot(n.x - V.x, n.z - V.z) > V.rIn;
-  // all-pairs next hop (Floyd–Warshall; ~40 nodes)
+  // all-pairs next hop (Floyd–Warshall; ~110 nodes)
   const N = nodes.length, dist = new Float32Array(N * N).fill(1e9), next = new Int16Array(N * N).fill(-1);
   for (let i = 0; i < N; i++) { dist[i * N + i] = 0; next[i * N + i] = i; }
   for (const [a, b] of edges) { const d = Math.hypot(nodes[a].x - nodes[b].x, nodes[a].z - nodes[b].z); dist[a * N + b] = dist[b * N + a] = d; next[a * N + b] = b; next[b * N + a] = a; }
@@ -181,11 +215,12 @@ export function createVillagers(ctx, { colliders, getHeight }) {
   const list = VILLAGERS.map((def, i) => {
     uVA.push(new THREE.Vector4(V.x, -50, V.z, 0)); uVB.push(new THREE.Vector4(0, 0, 0, 0));
     geos.push(...buildModel(def, i));
-    const house = HOUSES.find((h) => h.owner === def.name), door = id['d' + house.slot];
+    const house = HOUSES.find((h) => h.owner === def.name), unit = UNITS.find((u) => u.name === def.name);
+    const door = house ? id['h' + house.slot] : id['uh' + unit.index];   // "door" = their spot inside their own home
     const haunts = def.haunts.map((k) => (k === 'door' ? door : id[k])).filter((n) => n !== undefined);
     return {
-      name: def.name, job: def.job, def, i, house, door, haunts, position: new THREE.Vector3(house.doorX, V.y, house.doorZ), yaw: house.yaw,
-      state: 'home', visible: false, node: door, dest: door, hop: door, tx: 0, tz: 0, timer: R(0, 3), scale: 0, walk: 0, phase: R(0, 6), wave: 0, waveT: 0,
+      name: def.name, job: def.job, def, i, house: house || unit.condo, door, home: door, haunts, position: new THREE.Vector3(nodes[door].x, V.y, nodes[door].z), yaw: 0, atHome: false,
+      state: 'idle', visible: true, node: door, dest: door, hop: door, tx: 0, tz: 0, timer: R(0, 3), scale: 1, walk: 0, phase: R(0, 6), wave: 0, waveT: 0,
       goingHome: false, greetCd: 0, greetT: 0, line: (rand() * def.lines.length) | 0, lineT: 0, bubble: null, prevState: 'idle', stuck: 0,
     };
   });
@@ -213,7 +248,7 @@ export function createVillagers(ctx, { colliders, getHeight }) {
   // start state: out and about by day, tucked in at night
   const tod0 = ctx.get('sky')?.timeOfDay?.() ?? 0.5;
   for (const v of list) {
-    if (bedtime(v, tod0)) continue;
+    if (bedtime(v, tod0)) { place(v, v.door); v.position.set(nodes[v.door].x, V.y, nodes[v.door].z); v.timer = R(2, 6); continue; }
     const local = v.haunts.filter((n) => !nodes[n].far || tod0 < 0.6);
     place(v, local[(rand() * local.length) | 0] ?? v.door); v.state = 'idle'; v.visible = true; v.scale = 1; v.timer = R(2, 12);
   }
@@ -227,28 +262,20 @@ export function createVillagers(ctx, { colliders, getHeight }) {
       const v = list[i], p = v.position, bed = bedtime(v, tod);
       v.greetCd -= dt;
       let moving = false;
-      if (v.state === 'home') {
-        if (!bed) { v.timer -= dt; if (v.timer <= 0) { const nd = nodes[v.door]; v.node = v.door; p.set(nd.x, V.y, nd.z); v.yaw = v.house.yaw; v.visible = true; v.state = 'leaving'; v.timer = 0.6; } }
-      } else if (v.state === 'leaving') {
-        v.timer -= dt; v.scale = Math.min(1, 1 - v.timer / 0.6);
-        if (v.timer <= 0) { v.scale = 1; v.state = 'idle'; v.timer = R(1.5, 4); }
-      } else if (v.state === 'entering') {
-        v.timer -= dt; v.scale = Math.max(0, v.timer / 0.6);
-        p.x += (v.house.cx - p.x) * dt * 1.2; p.z += (v.house.cz - p.z) * dt * 1.2;
-        if (v.timer <= 0) { v.scale = 0; v.visible = false; v.state = 'home'; v.goingHome = false; v.timer = R(0.5, 6); }
-      } else {
+      {
         const dxp = head.x - p.x, dzp = head.z - p.z, dp2 = dxp * dxp + dzp * dzp;
         if (v.state === 'greet') {
           v.greetT += dt; v.lineT += dt; v.waveT -= dt;
           if (dp2 > 3.3 * 3.3 || v.greetT > 16) { v.state = v.prevState; v.greetCd = dp2 > 3.3 * 3.3 ? 5 : 12; releaseBubble(v); v.waveT = 0; }
           else {
             const ty = Math.atan2(dxp, dzp); let d = ty - v.yaw; d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; v.yaw += d * Math.min(1, dt * 7);
-            if (v.lineT > 5.5) { v.lineT = 0; v.line = (v.line + 1) % v.def.lines.length; v.waveT = 1.2; if (v.bubble) { v.bubble.draw(v.name, v.def.lines[v.line], v.def.accent); v.bubble.pop = 0.6; } }
+            if (v.lineT > 5.5) { const Ls = linesOf(v); v.lineT = 0; v.line = (v.line + 1) % Ls.length; v.waveT = 1.2; if (v.bubble) { v.bubble.draw(v.name, Ls[v.line], v.def.accent); v.bubble.pop = 0.6; } }
           }
         } else if (dp2 < 2.5 * 2.5 && v.greetCd <= 0 && Math.abs(head.y - p.y) < 4) {
+          v.atHome = v.state === 'idle' && v.node === v.home;
           v.prevState = v.state; v.state = 'greet'; v.greetT = 0; v.lineT = 0; v.waveT = 2.6;
-          v.line = (v.line + 1) % v.def.lines.length;
-          for (let b = 0; b < bubbles.length; b++) if (!bubbles[b].owner) { v.bubble = bubbles[b]; v.bubble.owner = v; v.bubble.pop = 0; v.bubble.draw(v.name, v.def.lines[v.line], v.def.accent); break; }
+          const Ls = linesOf(v); v.line = (v.line + 1) % Ls.length;
+          for (let b = 0; b < bubbles.length; b++) if (!bubbles[b].owner) { v.bubble = bubbles[b]; v.bubble.owner = v; v.bubble.pop = 0; v.bubble.draw(v.name, Ls[v.line], v.def.accent); break; }
           sfxPos.set(p.x, p.y + 1.1 * v.def.scale, p.z);
           const audio = ctx.get('audio');
           try { audio?.play?.('chirp', { position: sfxPos, volume: 0.55, pitch: v.def.pitch }); } catch { /* audio is optional */ }
@@ -256,7 +283,7 @@ export function createVillagers(ctx, { colliders, getHeight }) {
         } else if (v.state === 'idle') {
           v.timer -= dt;
           const nd = nodes[v.node], ty = Math.atan2(nd.lx - p.x, nd.lz - p.z); let d = ty - v.yaw; d = ((d + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; v.yaw += d * Math.min(1, dt * 3);
-          if (bed) { if (v.node === v.door) { v.state = 'entering'; v.timer = 0.6; } else { v.goingHome = true; go(v, v.door); } }
+          if (bed) { if (v.node === v.door) v.timer = 4; else { v.goingHome = true; go(v, v.door); } }   // night: stay in, awake and happy to chat
           else if (v.timer <= 0) { v.goingHome = false; go(v, pickDest(v, tod)); }
         } else if (v.state === 'walk') {
           if (bed && !v.goingHome) { v.goingHome = true; v.dest = v.door; }
@@ -264,8 +291,7 @@ export function createVillagers(ctx, { colliders, getHeight }) {
           if (dl <= sp + 0.05 || v.stuck > 2.5) {
             v.node = v.hop; v.stuck = 0;
             if (v.node === v.dest) {
-              if (v.goingHome && v.node === v.door) { v.state = 'entering'; v.timer = 0.6; }
-              else { v.state = 'idle'; v.timer = nodes[v.node].far ? R(14, 26) : R(4, 13); }
+              v.goingHome = false; v.state = 'idle'; v.timer = v.node === v.door ? R(8, 20) : nodes[v.node].far ? R(14, 26) : R(4, 13);
             } else { const h = next[v.node * N + v.dest]; setTarget(v, h < 0 ? v.dest : h, h === v.dest); }
           } else {
             const ox = p.x, oz = p.z;
@@ -303,6 +329,19 @@ export function createVillagers(ctx, { colliders, getHeight }) {
       sp.visible = true; sp.position.set(v.position.x, v.position.y + (v.def.hat === 'wizard' ? 1.8 : v.def.hat === 'toque' ? 1.66 : 1.5) * v.def.scale + 0.06, v.position.z); sp.scale.set(2 * s * k, s * k, 1);
     }
   }
+
+  // a shopkeeper who is in their shop thanks you when you buy something
+  const THANKS = ['Thank you! Enjoy your %s.', 'A fine choice! One %s, all yours.', 'Lovely! Come back soon.', 'That %s was waiting just for you.'];
+  ctx.on('shop-buy', (d) => {
+    const shop = SHOPS.find((b) => b.id === d?.shop), v = shop && list.find((x) => x.name === shop.keeper);
+    if (!v || Math.hypot(v.position.x - shop.cx, v.position.z - shop.cz) > 4) return;
+    const item = String(d.item || 'treat').replace('icecream', 'ice cream').replace('lolly', 'lollipop').replace('pot', 'tulip');
+    const b = v.bubble || bubbles.find((x) => !x.owner) || bubbles[0];
+    if (b.owner && b.owner !== v) b.owner.bubble = null;
+    v.bubble = b; b.owner = v; b.pop = 0; b.draw(v.name, THANKS[(Math.random() * THANKS.length) | 0].replace('%s', item), v.def.accent);
+    if (v.state !== 'greet') { v.atHome = false; v.prevState = v.state === 'walk' ? 'idle' : v.state; v.state = 'greet'; }
+    v.greetT = 8; v.lineT = 0; v.waveT = 2.2;
+  });
 
   return { list, update, mesh, graph: G, tris: mesh.geometry.attributes.position.count / 3 };
 }

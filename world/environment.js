@@ -16,7 +16,7 @@ export async function init(ctx) {
     getHeight: T.getHeight,
     isWater: T.isWater,
     waterLevel: T.WATER,
-    bounds: { radius: T.BOUNDS_R },
+    bounds: { radius: T.BOUNDS_R, radiusAt: T.boundsRadiusAt },   // radius = the round part; radiusAt(x, z) follows the east lobe
     // extras (optional for other modules)
     groundHeight: T.groundHeight,          // height ignoring the pier deck
     edgeRadius: (x, z) => T.edgeRadius(Math.atan2(z, x)),

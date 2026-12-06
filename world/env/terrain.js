@@ -11,9 +11,16 @@ export const BOUNDS_R = 58;
 
 const nA = makeNoise(101), nB = makeNoise(202), nC = makeNoise(303), nD = makeNoise(404), nE = makeNoise(505);
 
+// East lobe: the island bulges out toward the east-south-east to make room for the town and Lumen Park.
+export const LOBE = { th: 20 * Math.PI / 180, half: 62 * Math.PI / 180, amp: 50 };
 export function edgeRadius(th) {
-  return 66 + 3 * Math.sin(3 * th + 1.3) + 2 * Math.sin(5 * th + 0.4) + 1.2 * Math.sin(9 * th + 2.1) + 0.8 * Math.sin(14 * th);
+  let R = 66 + 3 * Math.sin(3 * th + 1.3) + 2 * Math.sin(5 * th + 0.4) + 1.2 * Math.sin(9 * th + 2.1) + 0.8 * Math.sin(14 * th);
+  let d = th - LOBE.th; if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+  if (d > -LOBE.half && d < LOBE.half) { const c = Math.cos((Math.PI / 2) * d / LOBE.half); R += LOBE.amp * c * c; }
+  return R;
 }
+// Walkable radius in the direction of (x, z): the rim minus a safety margin.
+export function boundsRadiusAt(x, z) { return edgeRadius(Math.atan2(z, x)) - 8; }
 export function lagoonRadius(phi) {
   return LAGOON.r + 1.3 * Math.sin(3 * phi + 0.5) + 0.7 * Math.sin(5 * phi + 2.0);
 }
@@ -142,9 +149,10 @@ const S1 = C(0x8b7d6b), S2 = C(0x74685b), S3 = C(0x9c8a70), SDEEP = C(0x3b3554),
 export function buildIsland() {
   const tb = new TriBuilder(), rand = rng(7), col = new THREE.Color();
   // ---- top surface: square grid, vertices outside the coast are snapped onto it
-  const N = 144, HALF = 74, cell = (2 * HALF) / N, W = N + 1;
-  const vx = new Float32Array(W * W), vy = new Float32Array(W * W), vz = new Float32Array(W * W), out = new Uint8Array(W * W);
-  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+  // (the grid is wider toward +X to cover the east lobe)
+  const N = 144, HALF = 74, cell = (2 * HALF) / N, XMAX = 122, NX = Math.ceil((XMAX + HALF) / cell), W = NX + 1, WZ = N + 1;
+  const vx = new Float32Array(W * WZ), vy = new Float32Array(W * WZ), vz = new Float32Array(W * WZ), out = new Uint8Array(W * WZ);
+  for (let j = 0; j < WZ; j++) for (let i = 0; i < W; i++) {
     let x = -HALF + i * cell, z = -HALF + j * cell;
     const r = Math.hypot(x, z), R = edgeRadius(Math.atan2(z, x)), k = j * W + i;
     if (r > R) { x *= R / r; z *= R / r; out[k] = 1; }
@@ -159,7 +167,7 @@ export function buildIsland() {
     terrainColor(mx, mz, my, Math.abs(ny) / l, rand(), col);
     tb.tri(vx[a], vy[a], vz[a], vx[b], vy[b], vz[b], vx[c], vy[c], vz[c], col.r, col.g, col.b, mx, my - 1e5, mz);
   };
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  for (let j = 0; j < N; j++) for (let i = 0; i < NX; i++) {
     const a = j * W + i, b = a + 1, c = a + W, d = c + 1;
     if ((i + j) & 1) { face(a, c, b); face(b, c, d); } else { face(a, c, d); face(a, d, b); }
   }

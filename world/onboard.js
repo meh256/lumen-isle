@@ -35,7 +35,9 @@ export async function init(ctx) {
       <li><b>Squeeze</b> to grab and throw · <b>Y / X</b> opens the wrist menu</li>
       <li>Throw the <b>golden orbs</b> through the rings on the west beach to earn <b>coins</b></li>
       <li>Press <b>B</b> for the <b>toolbox</b> and furnish your house in the village (blue roof, gold star)</li>
-      <li>Grab the rod on the pier to go <b>fishing</b> · point at <b>Lumi</b> the fox for a tour</li></ul>`);
+      <li>Grab the rod on the pier to go <b>fishing</b> · point at <b>Lumi</b> the fox for a tour</li>
+      <li>Spend coins in the <b>Market Street</b> shops, visit the neighbours, ride the wheel at <b>Lumen Park</b></li>
+      <li>Wrist menu (Y / X) hops you to the Plaza, Home, Shops or Park</li></ul>`);
     requestAnimationFrame(() => how.classList.add('on'));
   }
 

@@ -7,7 +7,7 @@ const nz = makeNoise(909);
 export const ISLETS = [
   { x: -58, y: 13, z: -108, r: 17, bump: 3.0, fall: true, seed: 1.0 },
   { x: 92, y: 30, z: -74, r: 12, bump: 2.5, fall: false, seed: 2.3 },
-  { x: 118, y: -8, z: 44, r: 21, bump: 4.0, fall: true, seed: 3.1 },
+  { x: 156, y: -10, z: 92, r: 21, bump: 4.0, fall: true, seed: 3.1 },   // moved out of the way of the east lobe
   { x: -122, y: 22, z: 26, r: 14, bump: 2.5, fall: true, seed: 4.7 },
   { x: 34, y: 48, z: 150, r: 11, bump: 2.0, fall: false, seed: 5.2 },
   { x: 26, y: 62, z: -196, r: 24, bump: 5.0, fall: true, seed: 6.6 },
